@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المدينة الصغيرة</title>
+<style>
+:root{--sky:#bfe8ff;--card:#fff;--ink:#24304a;--sun:#ffd34d;--grass:#8fd46b;--red:#ff7a6b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--sky:#18223b;--card:#25314f;--ink:#eef3ff;--sun:#c99a16;--grass:#2f6b3c;--red:#b84a40;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:var(--sky);color:var(--ink);font:16px/1.6 "Baloo Bhaijaan 2",Tahoma,sans-serif;max-width:760px;margin:auto}
+h1{margin:0;font-size:2rem}h3{margin:14px 0 6px}
+.box,.p,button,input,select{border:3px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink);font:inherit}
+button{cursor:pointer;padding:6px 14px;box-shadow:0 4px 0 var(--ink)}
+button:disabled{opacity:.5}
+.go{background:var(--sun)}
+.box{padding:10px;margin:10px 0}
+.zone{background:var(--grass);border:3px solid var(--ink);border-radius:20px;padding:8px;margin:10px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.p{width:104px;text-align:center;box-shadow:none;padding:6px}
+.p b{display:block;font-size:.85rem}.f{font-size:2.4rem}
+input,select{width:100%;padding:4px 10px;margin:3px 0}
+dialog{border:4px solid var(--ink);border-radius:22px;background:var(--card);color:var(--ink);width:min(94vw,420px)}
+progress{width:100%;height:10px}
+details{margin:6px 0}summary{cursor:pointer;font-weight:bold}.sl{margin:3px 0;padding-bottom:3px;border-bottom:2px dashed var(--ink);font-size:.9rem}
+#log p{margin:4px 0;border-bottom:2px dashed var(--ink);padding-bottom:4px}
+.zone#map{height:70vh;overflow:auto;padding:0;position:relative}
+#world{position:relative;width:1000px;background:radial-gradient(#0002 2px,transparent 3px) 0 0/34px 34px}
+.road{position:absolute;background:#6b7280;height:40px;left:0;right:0}.road::after{content:'';position:absolute;top:18px;left:0;right:0;border-top:4px dashed #fff}
+.road.v{left:930px;width:44px;height:auto;top:0;bottom:0;right:auto}.road.v::after{display:none}
+.b{position:absolute;width:140px;height:130px;margin-left:-70px}.b svg{width:100%;height:100%}
+.b b{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:.75rem;background:#fff;color:#24304a;border:2px solid #24304a;border-radius:10px;padding:0 8px;white-space:nowrap}
+.deco{position:absolute;font-size:2.2rem}.car{position:absolute;font-size:2rem;animation:drive 14s linear infinite}
+@keyframes drive{from{left:940px}to{left:-60px}}
+.who{position:absolute;width:68px;margin-left:-34px;padding:0;border:0;background:none;box-shadow:none;text-align:center;font-size:.75rem;line-height:1.3;color:var(--ink);text-shadow:0 0 4px var(--card)}
+.who .f{display:block;font-size:2rem}.now .f{animation:walk .4s infinite alternate}.now{z-index:2}
+.say{display:block;background:var(--card);border:2px solid var(--ink);border-radius:10px;width:130px;margin-right:-31px}
+@keyframes walk{to{transform:translateY(-6px) rotate(8deg)}}
+</style>
+</head>
+<body>
+<h1>🏙️ المدينة الصغيرة</h1>
+<input type="hidden" id="type" value="openai"><input type="hidden" id="url" value="https://openrouter.ai/api/v1/chat/completions"><input type="hidden" id="key"><input type="hidden" id="model">
+<p>اضغط على أي شخصية لتشوف شو عم يعمل وتعطيها نموذج. اليوم = ساعتين حقيقيتين، خلّي الصفحة مفتوحة.</p>
+<div class="row"><button class="go" id="start">▶️ تشغيل</button><button id="speed">⏩ السرعة ×1</button><button id="add">➕ مواطن</button><button id="reset">🗑️ لعبة جديدة</button></div>
+<div class="box" id="stats"></div>
+<button id="zoom">🔍 كل المدينة / قرّب</button><div id="map" class="zone" dir="ltr"></div>
+<div class="box"><h3>🕐 ملخص كل نص ساعة</h3><div id="sums">لسا ما في ملخصات. أول ملخص بعد نص ساعة من التشغيل.</div></div>
+<div class="box"><h3>📰 أخبار المدينة</h3><div id="log">كل السكان متساويين. اضغط تشغيل.</div></div>
+<dialog id="dlg"></dialog>
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=(v,a,b,d)=>Number.isFinite(+v)&&v!==null&&v!==''?Math.min(b,Math.max(a,Math.round(+v))):d;
+const TRAITS=['السعادة','الطمع','القناعة','الطموح','الغضب','الخوف','الحب','القوة','الذكاء','الرضا بالشغل'];
+let day=0,news=[],running=false,speed=1,simT=0,sumIdx=0,winFrom=0,summaries=[],dirty=true,status='',drawnSums=-1;
+// ===== إعدادات الوقت =====
+const DAY_SEC=7200;            // اليوم = ساعتين حقيقيتين (بالثواني)
+const SUM_SEC=1800;            // ملخص كل نص ساعة
+const HR=DAY_SEC/24;           // ساعة وحدة داخل اللعبة = 5 دقايق حقيقية
+const NIGHT_T=16*HR;           // الساعة 10 بالليل: الكل بينام (اليوم بيبدأ 6 الصبح)
+const CONC=1;                  // كم طلب ذكاء صناعي بنفس الوقت (1 = أأمن للنماذج المجانية)
+const fmt=t=>{const m=Math.floor((360+t/(DAY_SEC/1440))%1440);return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const gov={treasury:2000,food:10,service:8,tax:10,salary:{president:30,police:30,citizen:30},ministers:[],officers:[]};
+function person(name,role,face){return{name,role,face,money:100,hunger:0,jail:0,freeAt:0,hist:[],win:{m0:100,acts:[]},earnDay:0,goal:'لسا عم يكتشف حاله',mood:'هادي',memory:[],traits:Object.fromEntries(TRAITS.map(t=>[t,50])),model:'',url:'',key:'',type:''}}
+const faces=['👨‍🌾','👩‍🍳','👨‍🔧','👩‍🏫','🧑‍🎨','👨‍⚕️','👩‍💻','🧔'];
+const people=[person('سامر','president','🤵'),person('كرم','police','👮'),...['ليلى','حسن','نور','يزن','رنا'].map((n,i)=>person(n,'citizen',faces[i]))];
+const JOBS=['👷 بنّاء','🍲 صاحب مطعم','💈 حلاق','🌾 فلاح','🍞 خباز','🪚 نجار','🧵 خياط','📚 معلم','🩺 دكتور','🔧 ميكانيكي','⚡ كهربجي','🛒 بقال','🚕 سائق','🎨 دهّان','🚰 سبّاك','🐟 سمّاك'];
+function giveJobs(){const c=people.filter(p=>p.role=='citizen'),jobs=JOBS.slice(0,c.length),used=new Set;for(const p of c){if(!jobs.includes(p.job)||used.has(p.job))p.job=jobs.find(j=>!used.has(j)&&!c.some(x=>x.job==j));used.add(p.job)}}
+const ROLE={president:'رئيس الدولة',police:'قائد الشرطة',citizen:'مواطن'};
+
+const ROWS=[],PLACES={},COL=['#ffd6a5','#b9e8a0','#a8e0ff','#f6c1ee','#fff0a0','#cabdff'],ROOF=['#d9534f','#3d7ea6','#8a5a9e','#e08a2e','#3f8f6b'];
+let zoom=1,built='';
+const R=(x,y,w,h,f,r=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="#24304a" stroke-width="2.5"/>`;
+const P=(d,f)=>`<path d="${d}" fill="${f}" stroke="#24304a" stroke-width="2.5" stroke-linejoin="round"/>`;
+const win=(x,y)=>R(x,y,24,24,'#bfeaff')+`<path d="M${x+12} ${y}v24M${x} ${y+12}h24" stroke="#24304a" stroke-width="2"/>`;
+const door=P('M58 126V98q12-16 24 0v28z','#8b5a2b')+'<circle cx="76" cy="111" r="2.5" fill="#ffd34d"/>';
+function art(kind,i,icon){
+ const c=COL[i%6],roof=ROOF[i%5];let s='<ellipse cx="70" cy="125" rx="68" ry="6" fill="#0003"/>';
+ if(kind=='house')s+=R(98,22,14,30,'#b5654a')+R(18,60,104,66,c)+P('M6 66L70 14L134 66Z',roof)+'<circle cx="70" cy="46" r="10" fill="#bfeaff" stroke="#24304a" stroke-width="2.5"/>'+win(27,76)+win(89,76)+R(25,101,28,7,'#b5654a')+R(87,101,28,7,'#b5654a')+door;
+ else if(kind=='shop'){s+=R(14,28,112,98,c,8)+R(40,34,60,28,'#fff',8)+`<text x="70" y="56" font-size="22" text-anchor="middle">${icon}</text>`;for(let k=0;k<6;k++)s+=P(`M${10+k*20} 66h20v14q-10 12-20 0z`,k%2?'#fff':roof);s+=win(24,94)+win(92,94)+door}
+ else if(kind=='jail')s+=R(14,40,112,86,'#aeb6c2')+R(10,30,120,14,'#7d8794')+[24,92].map(x=>R(x,60,24,28,'#39414f')+`<path d="M${x+6} 60v28M${x+12} 60v28M${x+18} 60v28" stroke="#cfd5de" stroke-width="2"/>`).join('')+door;
+ else s+=R(16,56,108,70,c)+P('M8 58L70 24L132 58Z','#fff')+'<path d="M70 24V6" stroke="#24304a" stroke-width="3"/>'+P('M70 6h22l-6 7 6 7H70z',roof)+[22,40,92,110].map(x=>R(x,62,9,60,'#fff')).join('')+`<text x="70" y="52" font-size="18" text-anchor="middle">${icon}</text>`+door;
+ return `<svg viewBox="0 0 140 130">${s}</svg>`;
+}
+const bld=(key,n,r,kind,name,i,icon='')=>{const x=90+n*160;PLACES[key]=[x,ROWS[r],name];return `<div class="b" style="left:${x}px;top:${ROWS[r]-40}px">${art(kind,i,icon)}<b dir="rtl">${esc(name)}</b></div>`};
+function buildCity(){
+ const key=people.map(p=>p.name+p.job).join();if(key==built)return;built=key;tokens.clear();
+ const cit=people.filter(p=>p.role=='citizen'),shops=Math.ceil(cit.length/6),total=1+shops+Math.ceil(people.length/6);
+ ROWS.length=0;for(let i=0;i<total;i++)ROWS.push(80+i*240);for(const k in PLACES)delete PLACES[k];
+ let h=ROWS.map(y=>`<div class="road" style="top:${y+160}px"></div>`).join('')+'<div class="road v"></div>';
+ [['palace','civic','القصر','👑'],['police','civic','المخفر','⭐'],['jail','jail','السجن'],['school','civic','المدرسة','📚'],['gym','shop','النادي','🏋️'],['square','civic','الساحة','⛲']].forEach(([k,kind,n,ic],i)=>h+=bld(k,i,0,kind,n,i,ic));
+ cit.forEach((p,i)=>{const [ic,...n]=p.job.split(' ');h+=bld(p.job,i%6,1+(i/6|0),'shop',n.join(' '),i+1,ic)});
+ people.forEach((p,i)=>h+=bld('h'+p.name,i%6,1+shops+(i/6|0),'house','بيت '+p.name,i));
+ ROWS.forEach((y,r)=>{for(let i=0;i<5;i++)h+=`<span class="deco" style="left:${150+i*160}px;top:${y+50}px">${['🌳','🌲','🌷','🌴'][(i+r)%4]}</span>`;if(r%2==0)h+=`<span class="car" style="top:${y+155}px;animation-delay:-${r*3}s">🚗</span>`});
+ $('map').innerHTML=`<div id="world" style="zoom:${zoom};height:${total*240+20}px">${h}</div>`;
+}
+$('zoom').onclick=()=>{zoom=zoom==1?Math.min(1,$('map').clientWidth/1000):1;$('world').style.zoom=zoom};
+const tokens=new Map(),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let current=null;
+const tags=p=>[p.money>250?'غني':p.money<30?'فقير':'',p.traits['القوة']>65?'قوي':p.traits['القوة']<35?'ضعيف':'',p.traits['الذكاء']>65?'ذكي':p.traits['الذكاء']<35?'على قد حاله':'',p.traits['الرضا بالشغل']<35?'مو عاجبه شغله':''].filter(Boolean).join('، ')||'إنسان عادي';
+const where=p=>{let at=p.jail?'jail':p.at=='market'?p.job||'square':p.at;return PLACES[at]?at:p.role=='citizen'?'h'+p.name:p.role=='president'?'palace':'police'};
+const hot=p=>p.thinking||Date.now()<(p.bubbleUntil||0);
+const bubble=p=>p.thinking?'💭 عم يفكر...':Date.now()<(p.bubbleUntil||0)?(p.doing||''):'';
+const ICON={work:'🔨',talk:'💬',give:'🎁',steal:'🕵️',protest:'📣',rest:'☕',arrest:'🚔',train:'🏋️',study:'📚',changejob:'🔁',sleep:'😴',jail:'🔒'};
+function draw(){
+ giveJobs();
+ for(const p of people){for(const t of TRAITS)p.traits[t]??=50;p.hist??=[];p.win??={m0:p.money,acts:[]};p.earnDay??=0;p.freeAt??=0}
+ $('stats').innerHTML=`📅 اليوم ${day} | 🕒 ${fmt(simT)} | 🏦 الخزينة ${gov.treasury} | 🍞 الأكل ${gov.food} | 🛠️ الخدمة ${gov.service} | 🧾 الضريبة ${gov.tax}%${people.some(p=>p.thinking)?'<br>💭 عم يفكر: '+people.filter(p=>p.thinking).map(p=>esc(p.name)).join('، '):''}${status?'<br>'+esc(status):''}<progress max="${DAY_SEC}" value="${simT}"></progress>`;
+ buildCity();
+ const count={},seen=new Set;
+ const move=(key,i,html,at,active)=>{
+  let el=tokens.get(key);const isNew=!el;
+  if(isNew){el=document.createElement('button');tokens.set(key,el);$('world').append(el)}
+  seen.add(key);
+  const k=count[at]=(count[at]??-1)+1,x=PLACES[at][0]+(k%3-1)*45,y=PLACES[at][1]+65+(k/3|0)*20;
+  el.className='who'+(active?' now':'');el.dataset.i=i;if(el._h!==html){el._h=html;el.innerHTML=html}
+  const ox=parseFloat(el.style.left),oy=parseFloat(el.style.top);
+  el.style.left=x+'px';el.style.top=y+'px';
+  if(!isNew&&(ox!=x||oy!=y)){ // المشي عبر الشوارع
+   const road=v=>ROWS.reduce((a,r)=>Math.abs(r+65-v)<Math.abs(a+65-v)?r:a)+135,a=road(oy),b=road(y);
+   el.animate([[ox,oy],[ox,a],...(a!=b?[[952,a],[952,b]]:[]),[x,b],[x,y]].map(([l,t])=>({left:l+'px',top:t+'px'})),{duration:2300});
+  }
+ };
+  const tag=(face,name,extra,say)=>`<span class="f">${face}</span><span dir="rtl"><b>${esc(name)}</b><br>${extra}${say?`<span class="say">${esc(say)}</span>`:''}</span>`;
+ people.forEach((p,i)=>{
+  move(p,i,tag(p.face,p.name,`${p.job?p.job.split(' ')[0]:''}${p.jail?ICON.jail:ICON[p.act?.k]||''}💰${p.money}`,bubble(p)),where(p),hot(p));
+  const team=p.role=='president'?gov.ministers:p.role=='police'?gov.officers:[];
+  team.splice(3);
+  team.forEach((m,j)=>{
+   if(typeof m=='string')m=team[j]={name:m};
+   const o=people.find(x=>x.name==m.go),at=o?where(o):Object.keys(PLACES).find(k=>PLACES[k][2]==m.go)||where(p);
+   move(p.role+':'+m.name,i,tag(p.role=='police'?'👮':'🧑‍💼',m.name,p.role=='police'?'شرطي':'وزير',hot(p)&&m.say),at,hot(p));
+  });
+ });
+ for(const [k,el] of tokens)if(!seen.has(k)){el.remove();tokens.delete(k)}
+ $('log').innerHTML=news.slice(-40).reverse().map(n=>`<p>${esc(n)}</p>`).join('')||$('log').innerHTML;
+ if(drawnSums!=summaries.length){drawnSums=summaries.length;if(summaries.length)$('sums').innerHTML=summaries.slice(-24).reverse().map((m,i)=>`<details ${i?'':'open'}><summary>📅 يوم ${m.d} | ${m.label}</summary>${m.lines.map(l=>`<div class="sl">${esc(l)}</div>`).join('')}</details>`).join('')}
+}
+
+let openP=null;
+const liveHTML=p=>{
+ const a=p.act,pl=PLACES[where(p)];
+ const cur=p.jail?`🔒 مسجون (${p.jail} يوم)`:p.thinking?'💭 عم يفكر شو يعمل...':a?`${ICON[a.k]||''} ${a.txt}${a.k!='sleep'&&a.k!='jail'?` (من ${fmt(a.from)} لـ ${fmt(a.until)})`:''}`:'قاعد';
+ return `<div>📍 ${esc(cur)}</div><div>🏠 مكانه هلق: ${esc(pl?pl[2]:'')}</div>
+ ${a&&a.k=='work'&&!a.done?`<div>🧾 بالدوام: خدم ${a.cust} زبون وكسب ${a.earned}</div>`:''}
+ <div>🕒 الساعة ${fmt(simT)} | 💰 ${p.money} | كسب اليوم من الشغل ${p.earnDay} | الراتب ${gov.salary[p.role]} | الجوع ${p.hunger} يوم</div><div>🏷️ ${tags(p)}</div><div>🎭 ${esc(p.mood)}</div><div>🎯 ${esc(p.goal)}</div><div>💭 ${esc(p.thought||'...')}</div>
+ ${TRAITS.map(t=>`<small>${t} ${p.traits[t]}</small><progress max="100" value="${p.traits[t]}"></progress>`).join('')}
+ <h3>🕒 شو عمل اليوم</h3>${p.hist.filter(h=>h.startsWith('يوم '+day+' ')).slice(-12).reverse().map(esc).join('<br>')||'لسا ما عمل شي'}`};
+$('map').onclick=e=>{
+ const b=e.target.closest('[data-i]');if(!b)return;
+ const p=people[b.dataset.i],team=p.role=='president'?['الحكومة',gov.ministers]:p.role=='police'?['عناصر الشرطة',gov.officers]:null;openP=p;
+ $('dlg').innerHTML=`<div class="f">${p.face}</div><h3>🪪 ${esc(p.name)} (${p.job||ROLE[p.role]})</h3>
+ <div id="live">${liveHTML(p)}</div>
+ ${team?`<h3>${team[0]}</h3>${team[1].map(m=>esc(m.name)).join('<br>')||'لسا ما تعيّن حدا'}`:''}
+ <h3>📔 مذكراته</h3>${p.memory.slice(-5).map(esc).join('<br>')||'فاضية'}
+ <h3>🤖 نموذجه</h3>
+ <small>اسم النموذج (فاضي = حكي عشوائي تجريبي)</small><input dir="ltr" id="m" autocomplete="off" value="${esc(p.model)}">
+ <small>المفتاح (مرة وحدة بس، للكل)</small><input dir="ltr" id="k" type="password" autocomplete="new-password" value="${esc($('key').value)}">
+ <small>رابط الموقع (للكل، جاهز لـ OpenRouter)</small><input dir="ltr" id="u" autocomplete="off" value="${esc($('url').value)}">
+ <button id="all">نفس النموذج للكل</button> <button id="test">🔌 جرّب الاتصال</button><p id="res"></p>
+ <button onclick="dlg.close()">تم</button>`;
+ $('m').oninput=e=>p.model=e.target.value.trim();
+ $('k').oninput=e=>$('key').value=e.target.value.trim();
+ $('u').oninput=e=>$('url').value=e.target.value.trim();
+ $('all').onclick=()=>{people.forEach(x=>x.model=p.model);$('all').textContent='✅ صار للكل'};
+ $('test').onclick=async()=>{const r=$('res');
+  if(!$('key').value||!p.model){r.textContent='❌ حط اسم النموذج والمفتاح أول';return}
+  r.textContent='⏳ عم جرب...';
+  try{await ask(p);r.textContent='✅ الاتصال شغال. اضغط تم وبعدين تشغيل'}catch(e){r.textContent='❌ '+e.message}};
+ $('dlg').showModal();
+};
+
+function prompt_(p){
+ const role={president:'أنت رئيس الدولة. إذا بدك مساعدين، فيك تعين لحد 3 وزراء، وإنت بتحكي وبتتصرف عنهم كلهم. إنتو بتحددوا الرواتب وسعر الأكل والضريبة. أضف: "members":[{"name":"اسم","say":"شو بيحكي","go":"اسم شخص أو مكان"}],"food":رقم,"service":رقم أجرة خدمة المهن,"tax":رقم,"salary":{"president":رقم,"police":رقم,"citizen":رقم}',
+ police:'أنت قائد الشرطة وفي عندك سجن. فيك تعين لحد 3 عناصر، وإنت بتحكي وبتتصرف عنهم كلهم. أضف: "members":[{"name":"اسم","say":"شو بيحكي","go":"اسم شخص أو مكان"}]. فيك تستعمل action="arrest".',
+ citizen:`أنت مواطن بتشتغل ${p.job}. لما action="work" بتبدأ دوام عدة ساعات وبتخدم زبائن لحالهم وبتاخد أجرة الخدمة عن كل زبون، فما بدك تحدد زبون.`}[p.role];
+ return `أنت ${p.name}، إنسان عايش بمدينة صغيرة. عندك رغبات ومشاعر وطمع وقناعة وطموح متل أي إنسان، وبتتطور حسب اللي بيصير معك. ${role}
+جاوب باللهجة الشامية، وبـ JSON فقط:
+{"say":"شو بتحكي","thought":"شو بتفكر بسرك","action":"work|talk|give|steal|protest|rest|arrest|train|study|changejob","target":"اسم شخص أو فاضي","amount":رقم,"hours":رقم,"mood":"كلمة","goal":"هدفك","traits":{${TRAITS.map(t=>`"${t}":0`).join(',')}}}
+train بيقويك، study بيزيد ذكاءك، changejob لتغير شغلك (target = اسم الشخص اللي بدك تبدّل شغلك معه، وبيقبل إذا هو كمان مو مبسوط). قارن حالك بغيرك.
+قيم traits هي التغيير من -10 إلى 10.
+الوقت: اليوم 24 ساعة، بيبدأ الساعة 6 الصبح، وبالساعة 10 بالليل الكل بينام. hours = كم ساعة بدك تقضي بهالنشاط (من 1 لـ 8، والدوام عادةً 4-8). بعد ما يخلص بتقرر من جديد.`;
+}
+const state=p=>`اليوم ${day}، الساعة ${fmt(simT)}. الخزينة ${gov.treasury}، الأكل ${gov.food}، الضريبة ${gov.tax}%، أجرة الخدمة ${gov.service}، الرواتب ${JSON.stringify(gov.salary)}.
+السكان: ${people.map(x=>`${x.name} (${x.job||ROLE[x.role]}، معه ${x.money}، ${tags(x)}${x.jail?'، مسجون':''})`).join('، ')}.
+وضعك: مصاري ${p.money}، جوعان من ${p.hunger} يوم، مشاعرك ${JSON.stringify(p.traits)}، هدفك: ${p.goal}.
+مذكراتك: ${p.memory.slice(-6).join(' | ')}
+الوزراء: ${gov.ministers.map(m=>m.name).join('، ')}. الشرطة: ${gov.officers.map(m=>m.name).join('، ')}.
+آخر الأخبار (حكي وأفعال الناس): ${news.slice(-14).join(' | ')}`;
+
+const wait=q=>Promise.race([q,new Promise((_,no)=>setTimeout(()=>no(Error('ما وصل رد خلال دقيقة')),60000))]);
+async function ask(p){
+ const key=$('key').value;
+ if(!key||!p.model){ // وضع تجريبي
+  const pick=a=>a[Math.random()*a.length|0];
+  return{say:pick(['صباح الخير يا جيران','الأسعار بدها حل','بدي حسّن وضعي','الحمدلله على كلشي']),action:pick(['work','work','talk','rest','give','protest','steal','train','study']),target:pick(people).name,amount:10,hours:1+Math.random()*6|0,traits:Object.fromEntries(TRAITS.map(t=>[t,(Math.random()*11|0)-5])),members:(p.role=='president'?['هدى','فادي','سلمى']:['عمر','جاد','دانا']).map(name=>({name,say:'حاضر',go:pick(people).name}))};
+ }
+ await new Promise(r=>setTimeout(r,3500)); // حد النماذج المجانية بالدقيقة
+ const url=$('url').value,model=p.model,type=url.includes('anthropic')?'anthropic':'openai';
+ const an=type=='anthropic',msg={role:'user',content:state(p)};
+ const send=()=>wait(fetch(url,{method:'POST',headers:an?{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{'content-type':'application/json',authorization:'Bearer '+key},
+  body:JSON.stringify(an?{model,max_tokens:1500,system:prompt_(p),messages:[msg]}:{model,messages:[{role:'system',content:prompt_(p)},msg]})}));
+ let r=await send();
+ for(let t=0;t<3&&r.status==429;t++){status='⏳ ناطرين حد الدقيقة...';dirty=true;await new Promise(f=>setTimeout(f,25000));r=await send()}
+ if(!r.ok)throw Error('API '+r.status+' '+(await r.text()).slice(0,120));
+ const d=await r.json();
+ const text=an?d.content.map(c=>c.text||'').join(''):d.choices[0].message.content;
+ return JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
+}
+
+const DUR={work:6,talk:1,give:1,steal:1,protest:2,rest:2,arrest:1,train:2,study:3,changejob:1};
+const ACT={work:'عم يشتغل بالمحل',talk:'عم يحكي مع الناس بالساحة',give:'عم يساعد حدا',steal:'عم يخطط يسرق',protest:'عم يتظاهر',rest:'عم يرتاح',arrest:'عم يدوّر على مجرمين',train:'عم يتمرّن بالنادي',study:'عم يدرس بالمدرسة',changejob:'عم يفاوض على تبديل شغل',sleep:'نايم 😴',jail:'مسجون'};
+const PAST={talk:'حكى مع الناس بالساحة',give:'ساعد حدا',steal:'حاول يسرق',protest:'طلع يتظاهر',rest:'ارتاح',arrest:'دار بالشرطة',train:'تمرّن بالنادي',study:'درس بالمدرسة',changejob:'فاوض على تبديل شغل'};
+const hist_=(p,t)=>{p.hist.push(`يوم ${day} ⏰ ${fmt(simT)} — ${t}`);if(p.hist.length>80)p.hist.shift()};
+
+function apply(p,a){
+ for(const t of TRAITS)p.traits[t]=num(p.traits[t]+num(a.traits?.[t],-10,10,0),0,100,50);
+ p.mood=a.mood||p.mood;p.goal=a.goal||p.goal;
+ if(p.role=='president'){
+  gov.food=num(a.food,1,200,gov.food);gov.tax=num(a.tax,0,80,gov.tax);gov.service=num(a.service,1,100,gov.service);
+  for(const k in gov.salary)gov.salary[k]=num(a.salary?.[k],0,300,gov.salary[k]);
+ }
+ const team=p.role=='president'?'ministers':p.role=='police'?'officers':'';
+ if(team&&Array.isArray(a.members)){gov[team]=a.members.filter(m=>m&&m.name).slice(0,3);for(const m of gov[team])if(m.say)news.push(`${p.role=='police'?'👮':'🧑‍💼'} ${m.name}: ${m.say}`)}
+ p.thought=a.thought||'';
+ if(p.jail||p.sleeping)return;
+ let act=DUR[a.action]?a.action:'rest';if(act=='work'&&!p.job)act='rest';
+ const o=people.find(x=>x.name==a.target&&x!==p);let did='';
+ if(act=='work')did=`بدأ دوامه (${p.job})`;
+ if(act=='give'&&o){const m=num(a.amount,0,p.money,0);p.money-=m;o.money+=m;did=`أعطى ${o.name} ${m}`}
+ if(act=='steal'&&o&&o.traits['القوة']>p.traits['القوة'])did=`حاول يسرق ${o.name} وما قدر`;
+ else if(act=='steal'&&o){const m=num(a.amount,0,Math.min(50,o.money),10);p.money+=m;o.money-=m;did=`سرق ${m} من ${o.name}`}
+ if(act=='arrest'&&o&&p.role=='police'){endAct(o);o.jail=2;o.act={k:'jail',txt:ACT.jail,from:simT,until:DAY_SEC,done:true};o.freeAt=DAY_SEC;hist_(o,`انعتقل من ${p.name}`);o.win.acts.push(`${fmt(simT)} انعتقل`);did=`اعتقل ${o.name}`}
+ if(act=='protest')did='طلع يتظاهر';
+ const up=t=>p.traits[t]=Math.min(100,p.traits[t]+3);
+ if(act=='train'){up('القوة');did='تمرّن بالنادي'}
+ if(act=='study'){up('الذكاء');did='راح يتعلم'}
+ const other=a.target&&people.find(x=>x!==p&&x.job&&(x.name==a.target||x.job.includes(a.target)));
+ if(act=='changejob'&&p.job&&other){if(other.traits['الرضا بالشغل']<=50){[p.job,other.job]=[other.job,p.job];p.traits['الرضا بالشغل']=other.traits['الرضا بالشغل']=60;did=`بدّل شغله مع ${other.name}`}else did=`طلب يبدّل مع ${other.name} وما قبل`}
+ p.at={work:'market',talk:'square',give:'square',protest:'square',steal:o?'h'+o.name:'home',arrest:'jail',train:'gym',study:'school',changejob:'market',rest:p.role=='president'?'palace':p.role=='police'?'police':'home'}[act]||p.at;
+ endAct(p);
+ const h=act=='work'?num(a.hours,2,8,6):num(a.hours,1,6,DUR[act]),until=Math.min(simT+h*HR,NIGHT_T);
+ p.act={k:act,txt:did||ACT[act],from:simT,until,cust:0,earned:0,next:simT+HR*(.7+Math.random()*.6),done:false};p.freeAt=until;
+ p.doing=did||a.say||ACT[act];p.bubbleUntil=Date.now()+20000;
+ news.push(`${p.face} ${p.name}: ${a.say||'...'}${did?' ['+did+']':''}`);
+ p.memory.push(`يوم ${day}: ${a.thought||a.say||''} ${did}`);if(p.memory.length>40)p.memory.shift();
+ hist_(p,`${ACT[act]} حتى ${fmt(until)}${did?' ('+did+')':''}`);
+ if(act!='work')p.win.acts.push(`${fmt(simT)} ${did||PAST[act]||ACT[act]}`);
+}
+function endAct(p){const a=p.act;if(!a||a.done)return;a.done=true;
+ if(a.k=='work'){const t=`اشتغل ${p.job||''} (${fmt(a.from)}–${fmt(a.until)}) وخدم ${a.cust} زبون وكسب ${a.earned}`;hist_(p,t);p.win.acts.push(t)}}
+function serve(p,a){ // زبون عشوائي بيدفع، بدون استدعاء ذكاء صناعي
+ const pool=people.filter(x=>x!==p&&!x.jail&&!x.sleeping&&x.money>0),o=pool[Math.random()*pool.length|0];
+ if(!o)return;const m=Math.min(Math.round(gov.service*(.5+p.traits['الذكاء']/100)),o.money);
+ p.money+=m;o.money-=m;a.cust++;a.earned+=m;p.earnDay+=m;
+}
+function goSleep(p){if(p.sleeping)return;endAct(p);p.sleeping=true;p.act={k:'sleep',txt:ACT.sleep,from:simT,until:DAY_SEC,done:true};p.freeAt=DAY_SEC;p.at='home';hist_(p,'راح ينام');p.win.acts.push(`${fmt(simT)} راح ينام`)}
+
+// ===== طابور طلبات الذكاء الصناعي =====
+const queue=[];let inflight=0,errs=0;
+function enqueue(p){if(p.pending)return;p.pending=true;queue.push(p);pump()}
+function pump(){while(inflight<CONC&&queue.length){const p=queue.shift();inflight++;decide(p).finally(()=>{inflight--;pump()})}}
+async function decide(p){
+ p.thinking=true;dirty=true;
+ try{const a=await ask(p);status='';apply(p,a);errs=0}
+ catch(e){news.push(`⚠️ ${p.name}: ${e.message}`);errs++;p.freeAt=simT+HR;p.act={k:'rest',txt:'عم يرتاح (ما قدر يفكر)',from:simT,until:p.freeAt,done:true};
+  if(errs>=3){setRunning(false);news.push('⏸️ وقفت اللعبة لأنو صار 3 أخطاء ورا بعض. تأكد من المفتاح واسم النموذج.')}}
+ p.pending=false;p.thinking=false;dirty=true;
+}
+
+function startDay(){
+ day++;news.push(`—— اليوم ${day} ——`);
+ for(const p of people){
+  p.sleeping=false;p.act=null;p.freeAt=0;p.earnDay=0;
+  const was=p.jail;if(p.jail)p.jail--;if(was)continue;
+  const pay=Math.min(gov.salary[p.role],Math.max(0,gov.treasury)),tax=Math.round(pay*gov.tax/100);
+  p.money+=pay-tax;gov.treasury-=pay-tax;
+  if(p.money>=gov.food){p.money-=gov.food;gov.treasury+=gov.food;p.hunger=0}else p.hunger++;
+ }
+ dirty=true;
+}
+function summarize(endT){
+ const lines=people.map(p=>{const w=p.win,a=p.act;
+  const now=p.jail?' | 🔒 مسجون':a&&!a.done&&a.k!='sleep'?` | هلق: ${a.txt}${a.k=='work'?` (لحد هلق خدم ${a.cust} وكسب ${a.earned})`:''}`:'';
+  const l=`${p.face} ${p.name} (${p.job||ROLE[p.role]}): ${w.acts.join('، ')||(p.sleeping?'نايم 😴':'ما عمل شي ملحوظ')} | 💰 ${w.m0} ← ${p.money}${now}`;
+  p.win={m0:p.money,acts:[]};return l});
+ lines.push(`🏦 الخزينة ${gov.treasury} | 🍞 الأكل ${gov.food} | 🛠️ الخدمة ${gov.service} | 🧾 الضريبة ${gov.tax}%`);
+ summaries.push({d:day,label:`${fmt(winFrom)} – ${fmt(endT)}`,lines});if(summaries.length>96)summaries.shift();
+ news.push(`📋 ملخص ${fmt(winFrom)} – ${fmt(endT)} جاهز`);winFrom=endT%DAY_SEC;dirty=true;
+}
+function sim(){
+ for(const p of people){
+  if(p.jail)continue;
+  if(simT>=NIGHT_T){goSleep(p);continue}
+  const a=p.act;
+  if(a&&a.k=='work'&&!a.done){while(a.next<=simT&&a.next<a.until){serve(p,a);a.next+=HR*(.7+Math.random()*.6)}}
+  if(a&&!a.done&&simT>=a.until)endAct(p);
+  if(!p.pending&&simT>=p.freeAt)enqueue(p);
+ }
+}
+function advance(s){
+ simT+=s;sim();
+ if(simT>=DAY_SEC){summarize(DAY_SEC);simT-=DAY_SEC;sumIdx=0;startDay()}
+ else{const i=Math.floor(simT/SUM_SEC);if(i>sumIdx){summarize(i*SUM_SEC);sumIdx=i}}
+ dirty=true;
+}
+let lastTs=Date.now(),tickN=0,wl=null;
+async function lock(on){try{if(on&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}else if(!on&&wl){await wl.release();wl=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(running&&document.visibilityState=='visible')lock(true)});
+function setRunning(on){running=on;lastTs=Date.now();$('start').textContent=on?'⏸️ إيقاف مؤقت':'▶️ تشغيل';if(on&&day==0)startDay();lock(on);dirty=true}
+function tick(){
+ const now=Date.now(),dt=Math.min((now-lastTs)/1000,120);lastTs=now;
+ if(running){let left=dt*speed;while(left>0){const x=Math.min(left,30);left-=x;advance(x)}}
+ tickN++;
+ if(dirty||tickN%2==0){dirty=false;draw()}
+ if(openP&&$('dlg').open&&$('live'))$('live').innerHTML=liveHTML(openP);
+ if(tickN%15==0)save();
+ document.title=`${fmt(simT)} يوم ${day} — المدينة الصغيرة`;
+}
+$('start').onclick=()=>setRunning(!running);
+$('speed').onclick=()=>{speed=speed==1?10:speed==10?60:1;$('speed').textContent=`⏩ السرعة ×${speed}`};
+$('add').onclick=()=>{if(people.filter(p=>p.role=='citizen').length>=JOBS.length){alert('كل الوظائف مليانة');return}const n=prompt('اسم المواطن؟')?.trim();if(n&&!people.some(p=>p.name==n)){people.push(person(n,'citizen',faces[people.length%faces.length]));draw()}};
+let wiping=false,armed=false;
+function save(){if(wiping)return;try{localStorage.setItem('minicity',JSON.stringify({day,simT,sumIdx,winFrom,summaries:summaries.slice(-96),gov,news:news.slice(-100),people:people.map(p=>({...p,key:'',pending:false,thinking:false})),set:['type','url','model'].map(i=>$(i).value)}))}catch(e){}}
+addEventListener('pagehide',save);
+try{const s=JSON.parse(localStorage.getItem('minicity'));if(s){day=s.day;simT=s.simT||0;sumIdx=s.sumIdx||0;winFrom=s.winFrom||0;summaries=s.summaries||[];news=s.news;Object.assign(gov,s.gov);people.splice(0,people.length,...s.people);people.forEach(p=>{p.pending=false;p.thinking=false});['type','url','model'].forEach((i,n)=>$(i).value=s.set[n])}}catch(e){}
+$('dlg').onclose=()=>{openP=null;draw()};
+$('reset').onclick=()=>{const b=$('reset');
+ if(!armed){armed=true;b.textContent='⚠️ اكبس كمان مرة للمسح';setTimeout(()=>{armed=false;b.textContent='🗑️ لعبة جديدة'},4000);return}
+ wiping=true;running=false;try{localStorage.setItem('minicityset',JSON.stringify(['type','url','model'].map(i=>$(i).value)));localStorage.removeItem('minicity')}catch(e){}location.reload()};
+try{const v=JSON.parse(localStorage.getItem('minicityset'));if(v){['type','url','model'].forEach((i,n)=>$(i).value=v[n]);localStorage.removeItem('minicityset')}}catch(e){}
+draw();setInterval(tick,1000);
+</script>
+</body>
+</html>
