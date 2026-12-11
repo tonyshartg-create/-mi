@@ -1,336 +1,268 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>المدينة الصغيرة</title>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>البلدة</title>
+<meta name="claude:search" content="محاكاة بلدة صغيرة فيها ٢٥ شخصية بمشاعر وجوع ومرض ووظائف وعلاقات. اضغط على أي شخص لترى مشاعره وعداد شغله. شريط سفلي يلخص كل نصف ساعة. شبيهة بألعاب مثل The Sims.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--sky:#bfe8ff;--card:#fff;--ink:#24304a;--sun:#ffd34d;--grass:#8fd46b;--red:#ff7a6b;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--sky:#18223b;--card:#25314f;--ink:#eef3ff;--sun:#c99a16;--grass:#2f6b3c;--red:#b84a40;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;padding:12px;background:var(--sky);color:var(--ink);font:16px/1.6 "Baloo Bhaijaan 2",Tahoma,sans-serif;max-width:760px;margin:auto}
-h1{margin:0;font-size:2rem}h3{margin:14px 0 6px}
-.box,.p,button,input,select{border:3px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink);font:inherit}
-button{cursor:pointer;padding:6px 14px;box-shadow:0 4px 0 var(--ink)}
-button:disabled{opacity:.5}
-.go{background:var(--sun)}
-.box{padding:10px;margin:10px 0}
-.zone{background:var(--grass);border:3px solid var(--ink);border-radius:20px;padding:8px;margin:10px 0}
-.row{display:flex;flex-wrap:wrap;gap:8px}
-.p{width:104px;text-align:center;box-shadow:none;padding:6px}
-.p b{display:block;font-size:.85rem}.f{font-size:2.4rem}
-input,select{width:100%;padding:4px 10px;margin:3px 0}
-dialog{border:4px solid var(--ink);border-radius:22px;background:var(--card);color:var(--ink);width:min(94vw,420px)}
-progress{width:100%;height:10px}
-details{margin:6px 0}summary{cursor:pointer;font-weight:bold}.sl{margin:3px 0;padding-bottom:3px;border-bottom:2px dashed var(--ink);font-size:.9rem}
-#log p{margin:4px 0;border-bottom:2px dashed var(--ink);padding-bottom:4px}
-.zone#map{height:70vh;overflow:auto;padding:0;position:relative}
-#world{position:relative;width:1000px;background:radial-gradient(#0002 2px,transparent 3px) 0 0/34px 34px}
-.road{position:absolute;background:#6b7280;height:40px;left:0;right:0}.road::after{content:'';position:absolute;top:18px;left:0;right:0;border-top:4px dashed #fff}
-.road.v{left:930px;width:44px;height:auto;top:0;bottom:0;right:auto}.road.v::after{display:none}
-.b{position:absolute;width:140px;height:130px;margin-left:-70px}.b svg{width:100%;height:100%}
-.b b{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:.75rem;background:#fff;color:#24304a;border:2px solid #24304a;border-radius:10px;padding:0 8px;white-space:nowrap}
-.deco{position:absolute;font-size:2.2rem}.car{position:absolute;font-size:2rem;animation:drive 14s linear infinite}
-@keyframes drive{from{left:940px}to{left:-60px}}
-.who{position:absolute;width:68px;margin-left:-34px;padding:0;border:0;background:none;box-shadow:none;text-align:center;font-size:.75rem;line-height:1.3;color:var(--ink);text-shadow:0 0 4px var(--card)}
-.who .f{display:block;font-size:2rem}.now .f{animation:walk .4s infinite alternate}.now{z-index:2}
-.say{display:block;background:var(--card);border:2px solid var(--ink);border-radius:10px;width:130px;margin-right:-31px}
-@keyframes walk{to{transform:translateY(-6px) rotate(8deg)}}
-</style>
-</head>
-<body>
-<h1>🏙️ المدينة الصغيرة</h1>
-<input type="hidden" id="type" value="openai"><input type="hidden" id="url" value="https://openrouter.ai/api/v1/chat/completions"><input type="hidden" id="key"><input type="hidden" id="model">
-<p>اضغط على أي شخصية لتشوف شو عم يعمل وتعطيها نموذج. اليوم = ساعتين حقيقيتين، خلّي الصفحة مفتوحة.</p>
-<div class="row"><button class="go" id="start">▶️ تشغيل</button><button id="speed">⏩ السرعة ×1</button><button id="add">➕ مواطن</button><button id="reset">🗑️ لعبة جديدة</button></div>
-<div class="box" id="stats"></div>
-<button id="zoom">🔍 كل المدينة / قرّب</button><div id="map" class="zone" dir="ltr"></div>
-<div class="box"><h3>🕐 ملخص كل نص ساعة</h3><div id="sums">لسا ما في ملخصات. أول ملخص بعد نص ساعة من التشغيل.</div></div>
-<div class="box"><h3>📰 أخبار المدينة</h3><div id="log">كل السكان متساويين. اضغط تشغيل.</div></div>
-<dialog id="dlg"></dialog>
+:root{--bg:#f4f1ea;--pn:#fff;--tx:#1f1d1a;--mu:#6d675d;--ln:#ddd6c8;--ac:#c2410c;--zn:#ebe5d6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141311;--pn:#1f1d1a;--tx:#ece7dc;--mu:#9a9387;--ln:#38342d;--ac:#fb923c;--zn:#26231e}}
+:root[data-theme="dark"]{--bg:#141311;--pn:#1f1d1a;--tx:#ece7dc;--mu:#9a9387;--ln:#38342d;--ac:#fb923c;--zn:#26231e}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+header{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--ln);background:var(--pn);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header b{font-size:16px}.st{color:var(--mu);font-size:12px}.sp{flex:1}
+button{font:inherit;background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:4px 10px;cursor:pointer}button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+:root{--gr:#8fd18b;--rd:#d6d3de;--ol:#2b2a33}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gr:#3f7d4e;--rd:#4d4a58;--ol:#0b0a10}}:root[data-theme="dark"]{--gr:#3f7d4e;--rd:#4d4a58;--ol:#0b0a10}
+#mw{margin:8px 6px;max-width:1100px;margin-inline:auto;max-height:76vh;overflow:auto;border-radius:18px;border:3px solid var(--ol);background:var(--gr)}
+#map{position:relative;width:100%;aspect-ratio:1/1.3;background:var(--gr);border-radius:18px;overflow:hidden;border:3px solid var(--ol);box-shadow:0 5px 0 var(--ol)}
+.rd{position:absolute}.rd.h{left:0;right:0;height:5%;transform:translateY(-50%);background:linear-gradient(90deg,#fffa 50%,transparent 50%) center/26px 3px repeat-x,var(--rd)}.rd.v{top:0;bottom:0;width:7%;transform:translateX(-50%);background:linear-gradient(#fffa 50%,transparent 50%) center/3px 26px repeat-y,var(--rd)}
+.tre{position:absolute;font-size:22px;transform:translate(-50%,-50%)}.cl{position:absolute;font-size:30px;opacity:.75;animation:cl 70s linear infinite;z-index:2}@keyframes cl{from{left:-12%}to{left:110%}}
+.pl{position:absolute;left:50%;top:50%;width:36%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#f6ecd0 0 20%,#e6d6ab 20% 100%);border:4px solid var(--ol);box-shadow:0 5px 0 var(--ol);display:flex;align-items:center;justify-content:center;font-size:36px}.pl.hot{animation:pu .8s infinite alternate}@keyframes pu{to{box-shadow:0 0 0 9px #ef444499,0 5px 0 var(--ol)}}.pl b{position:absolute;bottom:5%;font-size:11px;background:var(--pn);padding:0 8px;border-radius:9px;border:2px solid var(--ol)}
+.nt{position:absolute;inset:0;background:#0b1240;pointer-events:none;z-index:4;transition:opacity 2s}
+.z{position:absolute;transform:translate(-50%,-50%);width:25%;height:12%;background:var(--bc);border:3px solid var(--ol);border-radius:14px;box-shadow:0 4px 0 var(--ol);font-size:10px;font-weight:800;color:#222;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.z i{font-style:normal;font-size:24px}.z::before{content:"";position:absolute;top:-10px;left:8%;right:8%;height:10px;background:var(--bc);filter:brightness(.82);border:3px solid var(--ol);border-bottom:0;border-radius:10px 10px 0 0}
+.ag{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;font-size:18px;line-height:24px;text-align:center;border:3px solid var(--ol);transition:left 1.4s linear,top 1.4s linear;cursor:pointer;z-index:3}.ag small{position:absolute;top:26px;left:50%;transform:translateX(-50%);font-size:8px;line-height:1.3;font-weight:800;background:#fffe;color:#222;padding:0 3px;border-radius:6px;white-space:nowrap;border:1px solid var(--ol)}@keyframes hop{50%{transform:translateY(-6px)}}.ag.mv{animation:hop .35s 4}.ag.pr::after{content:"🪧";position:absolute;top:-17px;left:6px;font-size:15px}
+.ag.h{box-shadow:0 0 0 3px #f59e0b}.ag.s{box-shadow:0 0 0 3px #a855f7}.ag.j{opacity:.5}.ag.sel{outline:3px solid var(--ac);outline-offset:2px;z-index:5}
+#pn{position:fixed;left:6px;right:6px;bottom:calc(136px + env(safe-area-inset-bottom,0px));max-width:560px;margin-inline:auto;max-height:52vh;overflow:auto;z-index:7;background:var(--pn);border:3px solid var(--ol);border-radius:14px;box-shadow:0 4px 0 var(--ol);padding:10px;display:none}
+.r{display:flex;align-items:center;gap:6px;font-size:12px;margin:2px 0}.r span:first-child{width:56px;color:var(--mu)}.r i{flex:1;height:7px;background:var(--zn);border-radius:4px;overflow:hidden}.r i u{display:block;height:100%;text-decoration:none}.r em{width:30px;font-style:normal;text-align:left;color:var(--mu)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.apx{margin:8px 6px;max-width:760px;margin-inline:auto;background:var(--pn);border:3px solid var(--ol);border-radius:14px;box-shadow:0 4px 0 var(--ol);padding:8px 10px}.apx summary{font-weight:700;cursor:pointer}.apx input,.apx select,.apx textarea{width:100%;font:inherit;background:var(--bg);color:var(--tx);border:2px solid var(--ol);border-radius:10px;padding:4px 8px;margin:2px 0 6px}.apx .bt{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.apx button{border:2px solid var(--ol);box-shadow:0 3px 0 var(--ol)}.apx button.go,.apx button.on{background:var(--ac);color:#fff}#apl{max-height:220px;overflow:auto}#apl div{display:flex;gap:6px;align-items:center}#apl span{width:72px;font-size:12px}#apl input{margin:2px 0}.ag small.sy{white-space:normal;width:120px;background:#fff;z-index:6}
+#tree,#st2{display:none;position:fixed;inset:0;background:var(--bg);z-index:9;overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 10px}
+.q{background:var(--zn);border-radius:8px;padding:6px 8px;margin:6px 0;font-size:13px}
+#bar{position:fixed;inset:auto 0 0 0;height:calc(130px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--pn);border-top:2px solid var(--ac);overflow-y:auto;z-index:6}
+#bar div{padding:4px 10px;border-bottom:1px solid var(--ln);font-size:12.5px}#bar div:first-child{background:var(--zn);font-weight:600}#bar b{color:var(--ac);margin-inline-end:6px}
+</style></head><body>
+<header><b>🏘️ البلدة</b><span id="clk" class="st"></span><span class="sp"></span><button id="b0">⏸</button><button id="b1" class="on">▶</button><button id="b2">⏩</button><button id="b3">⏩⏩</button><button id="ds">🏛 الدولة</button><button id="zi">＋🔍</button><button id="zo">－🔍</button><button id="sh">💥 غلاء</button><button id="tr">🕸 العلاقات</button><button id="ai">🧠 فعّل العقول</button><div class="st" id="eco" style="width:100%"></div></header>
+<details class="apx" id="apx" open><summary>🔌 ربط النماذج (API)</summary>
+<small>النوع</small><select id="atype"><option value="openrouter">OpenRouter</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic (Claude)</option><option value="custom">مخصص (Groq / Ollama / غيره)</option></select>
+<small>رابط الـ API</small><input id="aurl" dir="ltr" value="https://openrouter.ai/api/v1/chat/completions">
+<small>المفتاح (ما بينحفظ، بتحطه كل مرة)</small><input id="akey" dir="ltr" type="password" autocomplete="new-password">
+<small>اسم النموذج الافتراضي (للكل)</small><input id="amodel" dir="ltr" placeholder="مثال: google/gemini-2.0-flash-exp:free">
+<div class="bt"><button id="atest">🔌 جرّب الاتصال</button><button id="aset" class="go">✅ نفس النموذج للكل</button><button id="aall">🧠 فكّر الكل هلأ</button><button id="aauto">🤖 تشغيل تلقائي</button><button id="astop">⏹ إيقاف</button></div>
+<div class="g"><div><small>طلبات بنفس الوقت</small><select id="acon"><option>1</option><option>2</option><option>3</option><option>5</option></select></div><div><small>فاصل بين الطلبات (ثانية)</small><select id="agap"><option>3.5</option><option>0</option><option>1</option><option>8</option></select></div></div>
+<small>التلقائي: كل كم ثانية يفكّر شخصين</small><select id="aiv"><option>15</option><option>5</option><option>30</option><option>60</option></select>
+<details><summary>🎲 نموذج مختلف لكل شخص</summary><small>اكتب نموذج بكل سطر</small><textarea id="alist" rows="3" dir="ltr"></textarea><div class="bt"><button id="adist">🎲 وزّعهم بالتناوب على الـ25</button></div><div id="apl"></div></details>
+<p id="ares" class="st">حط المفتاح واسم النموذج، وبعدين جرّب الاتصال.</p></details>
+<div id="mw"><div id="map"></div></div><div id="pn"></div><div id="bar"></div><div id="tree"></div><div id="st2"></div>
 <script>
-const $=i=>document.getElementById(i);
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const num=(v,a,b,d)=>Number.isFinite(+v)&&v!==null&&v!==''?Math.min(b,Math.max(a,Math.round(+v))):d;
-const TRAITS=['السعادة','الطمع','القناعة','الطموح','الغضب','الخوف','الحب','القوة','الذكاء','الرضا بالشغل'];
-let day=0,news=[],running=false,speed=1,simT=0,sumIdx=0,winFrom=0,summaries=[],dirty=true,status='',drawnSums=-1;
-// ===== إعدادات الوقت =====
-const DAY_SEC=7200;            // اليوم = ساعتين حقيقيتين (بالثواني)
-const SUM_SEC=1800;            // ملخص كل نص ساعة
-const HR=DAY_SEC/24;           // ساعة وحدة داخل اللعبة = 5 دقايق حقيقية
-const NIGHT_T=16*HR;           // الساعة 10 بالليل: الكل بينام (اليوم بيبدأ 6 الصبح)
-const CONC=1;                  // كم طلب ذكاء صناعي بنفس الوقت (1 = أأمن للنماذج المجانية)
-const fmt=t=>{const m=Math.floor((360+t/(DAY_SEC/1440))%1440);return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-const gov={treasury:2000,food:10,service:8,tax:10,salary:{president:30,police:30,citizen:30},ministers:[],officers:[]};
-function person(name,role,face){return{name,role,face,money:100,hunger:0,jail:0,freeAt:0,hist:[],win:{m0:100,acts:[]},earnDay:0,goal:'لسا عم يكتشف حاله',mood:'هادي',memory:[],traits:Object.fromEntries(TRAITS.map(t=>[t,50])),model:'',url:'',key:'',type:''}}
-const faces=['👨‍🌾','👩‍🍳','👨‍🔧','👩‍🏫','🧑‍🎨','👨‍⚕️','👩‍💻','🧔'];
-const people=[person('سامر','president','🤵'),person('كرم','police','👮'),...['ليلى','حسن','نور','يزن','رنا'].map((n,i)=>person(n,'citizen',faces[i]))];
-const JOBS=['👷 بنّاء','🍲 صاحب مطعم','💈 حلاق','🌾 فلاح','🍞 خباز','🪚 نجار','🧵 خياط','📚 معلم','🩺 دكتور','🔧 ميكانيكي','⚡ كهربجي','🛒 بقال','🚕 سائق','🎨 دهّان','🚰 سبّاك','🐟 سمّاك'];
-function giveJobs(){const c=people.filter(p=>p.role=='citizen'),jobs=JOBS.slice(0,c.length),used=new Set;for(const p of c){if(!jobs.includes(p.job)||used.has(p.job))p.job=jobs.find(j=>!used.has(j)&&!c.some(x=>x.job==j));used.add(p.job)}}
-const ROLE={president:'رئيس الدولة',police:'قائد الشرطة',citizen:'مواطن'};
-
-const ROWS=[],PLACES={},COL=['#ffd6a5','#b9e8a0','#a8e0ff','#f6c1ee','#fff0a0','#cabdff'],ROOF=['#d9534f','#3d7ea6','#8a5a9e','#e08a2e','#3f8f6b'];
-let zoom=1,built='';
-const R=(x,y,w,h,f,r=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="#24304a" stroke-width="2.5"/>`;
-const P=(d,f)=>`<path d="${d}" fill="${f}" stroke="#24304a" stroke-width="2.5" stroke-linejoin="round"/>`;
-const win=(x,y)=>R(x,y,24,24,'#bfeaff')+`<path d="M${x+12} ${y}v24M${x} ${y+12}h24" stroke="#24304a" stroke-width="2"/>`;
-const door=P('M58 126V98q12-16 24 0v28z','#8b5a2b')+'<circle cx="76" cy="111" r="2.5" fill="#ffd34d"/>';
-function art(kind,i,icon){
- const c=COL[i%6],roof=ROOF[i%5];let s='<ellipse cx="70" cy="125" rx="68" ry="6" fill="#0003"/>';
- if(kind=='house')s+=R(98,22,14,30,'#b5654a')+R(18,60,104,66,c)+P('M6 66L70 14L134 66Z',roof)+'<circle cx="70" cy="46" r="10" fill="#bfeaff" stroke="#24304a" stroke-width="2.5"/>'+win(27,76)+win(89,76)+R(25,101,28,7,'#b5654a')+R(87,101,28,7,'#b5654a')+door;
- else if(kind=='shop'){s+=R(14,28,112,98,c,8)+R(40,34,60,28,'#fff',8)+`<text x="70" y="56" font-size="22" text-anchor="middle">${icon}</text>`;for(let k=0;k<6;k++)s+=P(`M${10+k*20} 66h20v14q-10 12-20 0z`,k%2?'#fff':roof);s+=win(24,94)+win(92,94)+door}
- else if(kind=='jail')s+=R(14,40,112,86,'#aeb6c2')+R(10,30,120,14,'#7d8794')+[24,92].map(x=>R(x,60,24,28,'#39414f')+`<path d="M${x+6} 60v28M${x+12} 60v28M${x+18} 60v28" stroke="#cfd5de" stroke-width="2"/>`).join('')+door;
- else s+=R(16,56,108,70,c)+P('M8 58L70 24L132 58Z','#fff')+'<path d="M70 24V6" stroke="#24304a" stroke-width="3"/>'+P('M70 6h22l-6 7 6 7H70z',roof)+[22,40,92,110].map(x=>R(x,62,9,60,'#fff')).join('')+`<text x="70" y="52" font-size="18" text-anchor="middle">${icon}</text>`+door;
- return `<svg viewBox="0 0 140 130">${s}</svg>`;
-}
-const bld=(key,n,r,kind,name,i,icon='')=>{const x=90+n*160;PLACES[key]=[x,ROWS[r],name];return `<div class="b" style="left:${x}px;top:${ROWS[r]-40}px">${art(kind,i,icon)}<b dir="rtl">${esc(name)}</b></div>`};
-function buildCity(){
- const key=people.map(p=>p.name+p.job).join();if(key==built)return;built=key;tokens.clear();
- const cit=people.filter(p=>p.role=='citizen'),shops=Math.ceil(cit.length/6),total=1+shops+Math.ceil(people.length/6);
- ROWS.length=0;for(let i=0;i<total;i++)ROWS.push(80+i*240);for(const k in PLACES)delete PLACES[k];
- let h=ROWS.map(y=>`<div class="road" style="top:${y+160}px"></div>`).join('')+'<div class="road v"></div>';
- [['palace','civic','القصر','👑'],['police','civic','المخفر','⭐'],['jail','jail','السجن'],['school','civic','المدرسة','📚'],['gym','shop','النادي','🏋️'],['square','civic','الساحة','⛲']].forEach(([k,kind,n,ic],i)=>h+=bld(k,i,0,kind,n,i,ic));
- cit.forEach((p,i)=>{const [ic,...n]=p.job.split(' ');h+=bld(p.job,i%6,1+(i/6|0),'shop',n.join(' '),i+1,ic)});
- people.forEach((p,i)=>h+=bld('h'+p.name,i%6,1+shops+(i/6|0),'house','بيت '+p.name,i));
- ROWS.forEach((y,r)=>{for(let i=0;i<5;i++)h+=`<span class="deco" style="left:${150+i*160}px;top:${y+50}px">${['🌳','🌲','🌷','🌴'][(i+r)%4]}</span>`;if(r%2==0)h+=`<span class="car" style="top:${y+155}px;animation-delay:-${r*3}s">🚗</span>`});
- $('map').innerHTML=`<div id="world" style="zoom:${zoom};height:${total*240+20}px">${h}</div>`;
-}
-$('zoom').onclick=()=>{zoom=zoom==1?Math.min(1,$('map').clientWidth/1000):1;$('world').style.zoom=zoom};
-const tokens=new Map(),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let current=null;
-const tags=p=>[p.money>250?'غني':p.money<30?'فقير':'',p.traits['القوة']>65?'قوي':p.traits['القوة']<35?'ضعيف':'',p.traits['الذكاء']>65?'ذكي':p.traits['الذكاء']<35?'على قد حاله':'',p.traits['الرضا بالشغل']<35?'مو عاجبه شغله':''].filter(Boolean).join('، ')||'إنسان عادي';
-const where=p=>{let at=p.jail?'jail':p.at=='market'?p.job||'square':p.at;return PLACES[at]?at:p.role=='citizen'?'h'+p.name:p.role=='president'?'palace':'police'};
-const hot=p=>p.thinking||Date.now()<(p.bubbleUntil||0);
-const bubble=p=>p.thinking?'💭 عم يفكر...':Date.now()<(p.bubbleUntil||0)?(p.doing||''):'';
-const ICON={work:'🔨',talk:'💬',give:'🎁',steal:'🕵️',protest:'📣',rest:'☕',arrest:'🚔',train:'🏋️',study:'📚',changejob:'🔁',sleep:'😴',jail:'🔒'};
-function draw(){
- giveJobs();
- for(const p of people){for(const t of TRAITS)p.traits[t]??=50;p.hist??=[];p.win??={m0:p.money,acts:[]};p.earnDay??=0;p.freeAt??=0}
- $('stats').innerHTML=`📅 اليوم ${day} | 🕒 ${fmt(simT)} | 🏦 الخزينة ${gov.treasury} | 🍞 الأكل ${gov.food} | 🛠️ الخدمة ${gov.service} | 🧾 الضريبة ${gov.tax}%${people.some(p=>p.thinking)?'<br>💭 عم يفكر: '+people.filter(p=>p.thinking).map(p=>esc(p.name)).join('، '):''}${status?'<br>'+esc(status):''}<progress max="${DAY_SEC}" value="${simT}"></progress>`;
- buildCity();
- const count={},seen=new Set;
- const move=(key,i,html,at,active)=>{
-  let el=tokens.get(key);const isNew=!el;
-  if(isNew){el=document.createElement('button');tokens.set(key,el);$('world').append(el)}
-  seen.add(key);
-  const k=count[at]=(count[at]??-1)+1,x=PLACES[at][0]+(k%3-1)*45,y=PLACES[at][1]+65+(k/3|0)*20;
-  el.className='who'+(active?' now':'');el.dataset.i=i;if(el._h!==html){el._h=html;el.innerHTML=html}
-  const ox=parseFloat(el.style.left),oy=parseFloat(el.style.top);
-  el.style.left=x+'px';el.style.top=y+'px';
-  if(!isNew&&(ox!=x||oy!=y)){ // المشي عبر الشوارع
-   const road=v=>ROWS.reduce((a,r)=>Math.abs(r+65-v)<Math.abs(a+65-v)?r:a)+135,a=road(oy),b=road(y);
-   el.animate([[ox,oy],[ox,a],...(a!=b?[[952,a],[952,b]]:[]),[x,b],[x,y]].map(([l,t])=>({left:l+'px',top:t+'px'})),{duration:2300});
-  }
- };
-  const tag=(face,name,extra,say)=>`<span class="f">${face}</span><span dir="rtl"><b>${esc(name)}</b><br>${extra}${say?`<span class="say">${esc(say)}</span>`:''}</span>`;
- people.forEach((p,i)=>{
-  move(p,i,tag(p.face,p.name,`${p.job?p.job.split(' ')[0]:''}${p.jail?ICON.jail:ICON[p.act?.k]||''}💰${p.money}`,bubble(p)),where(p),hot(p));
-  const team=p.role=='president'?gov.ministers:p.role=='police'?gov.officers:[];
-  team.splice(3);
-  team.forEach((m,j)=>{
-   if(typeof m=='string')m=team[j]={name:m};
-   const o=people.find(x=>x.name==m.go),at=o?where(o):Object.keys(PLACES).find(k=>PLACES[k][2]==m.go)||where(p);
-   move(p.role+':'+m.name,i,tag(p.role=='police'?'👮':'🧑‍💼',m.name,p.role=='police'?'شرطي':'وزير',hot(p)&&m.say),at,hot(p));
-  });
- });
- for(const [k,el] of tokens)if(!seen.has(k)){el.remove();tokens.delete(k)}
- $('log').innerHTML=news.slice(-40).reverse().map(n=>`<p>${esc(n)}</p>`).join('')||$('log').innerHTML;
- if(drawnSums!=summaries.length){drawnSums=summaries.length;if(summaries.length)$('sums').innerHTML=summaries.slice(-24).reverse().map((m,i)=>`<details ${i?'':'open'}><summary>📅 يوم ${m.d} | ${m.label}</summary>${m.lines.map(l=>`<div class="sl">${esc(l)}</div>`).join('')}</details>`).join('')}
-}
-
-let openP=null;
-const liveHTML=p=>{
- const a=p.act,pl=PLACES[where(p)];
- const cur=p.jail?`🔒 مسجون (${p.jail} يوم)`:p.thinking?'💭 عم يفكر شو يعمل...':a?`${ICON[a.k]||''} ${a.txt}${a.k!='sleep'&&a.k!='jail'?` (من ${fmt(a.from)} لـ ${fmt(a.until)})`:''}`:'قاعد';
- return `<div>📍 ${esc(cur)}</div><div>🏠 مكانه هلق: ${esc(pl?pl[2]:'')}</div>
- ${a&&a.k=='work'&&!a.done?`<div>🧾 بالدوام: خدم ${a.cust} زبون وكسب ${a.earned}</div>`:''}
- <div>🕒 الساعة ${fmt(simT)} | 💰 ${p.money} | كسب اليوم من الشغل ${p.earnDay} | الراتب ${gov.salary[p.role]} | الجوع ${p.hunger} يوم</div><div>🏷️ ${tags(p)}</div><div>🎭 ${esc(p.mood)}</div><div>🎯 ${esc(p.goal)}</div><div>💭 ${esc(p.thought||'...')}</div>
- ${TRAITS.map(t=>`<small>${t} ${p.traits[t]}</small><progress max="100" value="${p.traits[t]}"></progress>`).join('')}
- <h3>🕒 شو عمل اليوم</h3>${p.hist.filter(h=>h.startsWith('يوم '+day+' ')).slice(-12).reverse().map(esc).join('<br>')||'لسا ما عمل شي'}`};
-$('map').onclick=e=>{
- const b=e.target.closest('[data-i]');if(!b)return;
- const p=people[b.dataset.i],team=p.role=='president'?['الحكومة',gov.ministers]:p.role=='police'?['عناصر الشرطة',gov.officers]:null;openP=p;
- $('dlg').innerHTML=`<div class="f">${p.face}</div><h3>🪪 ${esc(p.name)} (${p.job||ROLE[p.role]})</h3>
- <div id="live">${liveHTML(p)}</div>
- ${team?`<h3>${team[0]}</h3>${team[1].map(m=>esc(m.name)).join('<br>')||'لسا ما تعيّن حدا'}`:''}
- <h3>📔 مذكراته</h3>${p.memory.slice(-5).map(esc).join('<br>')||'فاضية'}
- <h3>🤖 نموذجه</h3>
- <small>اسم النموذج (فاضي = حكي عشوائي تجريبي)</small><input dir="ltr" id="m" autocomplete="off" value="${esc(p.model)}">
- <small>المفتاح (مرة وحدة بس، للكل)</small><input dir="ltr" id="k" type="password" autocomplete="new-password" value="${esc($('key').value)}">
- <small>رابط الموقع (للكل، جاهز لـ OpenRouter)</small><input dir="ltr" id="u" autocomplete="off" value="${esc($('url').value)}">
- <button id="all">نفس النموذج للكل</button> <button id="test">🔌 جرّب الاتصال</button><p id="res"></p>
- <button onclick="dlg.close()">تم</button>`;
- $('m').oninput=e=>p.model=e.target.value.trim();
- $('k').oninput=e=>$('key').value=e.target.value.trim();
- $('u').oninput=e=>$('url').value=e.target.value.trim();
- $('all').onclick=()=>{people.forEach(x=>x.model=p.model);$('all').textContent='✅ صار للكل'};
- $('test').onclick=async()=>{const r=$('res');
-  if(!$('key').value||!p.model){r.textContent='❌ حط اسم النموذج والمفتاح أول';return}
-  r.textContent='⏳ عم جرب...';
-  try{await ask(p);r.textContent='✅ الاتصال شغال. اضغط تم وبعدين تشغيل'}catch(e){r.textContent='❌ '+e.message}};
- $('dlg').showModal();
-};
-
-function prompt_(p){
- const role={president:'أنت رئيس الدولة. إذا بدك مساعدين، فيك تعين لحد 3 وزراء، وإنت بتحكي وبتتصرف عنهم كلهم. إنتو بتحددوا الرواتب وسعر الأكل والضريبة. أضف: "members":[{"name":"اسم","say":"شو بيحكي","go":"اسم شخص أو مكان"}],"food":رقم,"service":رقم أجرة خدمة المهن,"tax":رقم,"salary":{"president":رقم,"police":رقم,"citizen":رقم}',
- police:'أنت قائد الشرطة وفي عندك سجن. فيك تعين لحد 3 عناصر، وإنت بتحكي وبتتصرف عنهم كلهم. أضف: "members":[{"name":"اسم","say":"شو بيحكي","go":"اسم شخص أو مكان"}]. فيك تستعمل action="arrest".',
- citizen:`أنت مواطن بتشتغل ${p.job}. لما action="work" بتبدأ دوام عدة ساعات وبتخدم زبائن لحالهم وبتاخد أجرة الخدمة عن كل زبون، فما بدك تحدد زبون.`}[p.role];
- return `أنت ${p.name}، إنسان عايش بمدينة صغيرة. عندك رغبات ومشاعر وطمع وقناعة وطموح متل أي إنسان، وبتتطور حسب اللي بيصير معك. ${role}
-جاوب باللهجة الشامية، وبـ JSON فقط:
-{"say":"شو بتحكي","thought":"شو بتفكر بسرك","action":"work|talk|give|steal|protest|rest|arrest|train|study|changejob","target":"اسم شخص أو فاضي","amount":رقم,"hours":رقم,"mood":"كلمة","goal":"هدفك","traits":{${TRAITS.map(t=>`"${t}":0`).join(',')}}}
-train بيقويك، study بيزيد ذكاءك، changejob لتغير شغلك (target = اسم الشخص اللي بدك تبدّل شغلك معه، وبيقبل إذا هو كمان مو مبسوط). قارن حالك بغيرك.
-قيم traits هي التغيير من -10 إلى 10.
-الوقت: اليوم 24 ساعة، بيبدأ الساعة 6 الصبح، وبالساعة 10 بالليل الكل بينام. hours = كم ساعة بدك تقضي بهالنشاط (من 1 لـ 8، والدوام عادةً 4-8). بعد ما يخلص بتقرر من جديد.`;
-}
-const state=p=>`اليوم ${day}، الساعة ${fmt(simT)}. الخزينة ${gov.treasury}، الأكل ${gov.food}، الضريبة ${gov.tax}%، أجرة الخدمة ${gov.service}، الرواتب ${JSON.stringify(gov.salary)}.
-السكان: ${people.map(x=>`${x.name} (${x.job||ROLE[x.role]}، معه ${x.money}، ${tags(x)}${x.jail?'، مسجون':''})`).join('، ')}.
-وضعك: مصاري ${p.money}، جوعان من ${p.hunger} يوم، مشاعرك ${JSON.stringify(p.traits)}، هدفك: ${p.goal}.
-مذكراتك: ${p.memory.slice(-6).join(' | ')}
-الوزراء: ${gov.ministers.map(m=>m.name).join('، ')}. الشرطة: ${gov.officers.map(m=>m.name).join('، ')}.
-آخر الأخبار (حكي وأفعال الناس): ${news.slice(-14).join(' | ')}`;
-
-const wait=q=>Promise.race([q,new Promise((_,no)=>setTimeout(()=>no(Error('ما وصل رد خلال دقيقة')),60000))]);
-async function ask(p){
- const key=$('key').value;
- if(!key||!p.model){ // وضع تجريبي
-  const pick=a=>a[Math.random()*a.length|0];
-  return{say:pick(['صباح الخير يا جيران','الأسعار بدها حل','بدي حسّن وضعي','الحمدلله على كلشي']),action:pick(['work','work','talk','rest','give','protest','steal','train','study']),target:pick(people).name,amount:10,hours:1+Math.random()*6|0,traits:Object.fromEntries(TRAITS.map(t=>[t,(Math.random()*11|0)-5])),members:(p.role=='president'?['هدى','فادي','سلمى']:['عمر','جاد','دانا']).map(name=>({name,say:'حاضر',go:pick(people).name}))};
- }
- await new Promise(r=>setTimeout(r,3500)); // حد النماذج المجانية بالدقيقة
- const url=$('url').value,model=p.model,type=url.includes('anthropic')?'anthropic':'openai';
- const an=type=='anthropic',msg={role:'user',content:state(p)};
- const send=()=>wait(fetch(url,{method:'POST',headers:an?{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{'content-type':'application/json',authorization:'Bearer '+key},
-  body:JSON.stringify(an?{model,max_tokens:1500,system:prompt_(p),messages:[msg]}:{model,messages:[{role:'system',content:prompt_(p)},msg]})}));
- let r=await send();
- for(let t=0;t<3&&r.status==429;t++){status='⏳ ناطرين حد الدقيقة...';dirty=true;await new Promise(f=>setTimeout(f,25000));r=await send()}
- if(!r.ok)throw Error('API '+r.status+' '+(await r.text()).slice(0,120));
- const d=await r.json();
- const text=an?d.content.map(c=>c.text||'').join(''):d.choices[0].message.content;
- return JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
-}
-
-const DUR={work:6,talk:1,give:1,steal:1,protest:2,rest:2,arrest:1,train:2,study:3,changejob:1};
-const ACT={work:'عم يشتغل بالمحل',talk:'عم يحكي مع الناس بالساحة',give:'عم يساعد حدا',steal:'عم يخطط يسرق',protest:'عم يتظاهر',rest:'عم يرتاح',arrest:'عم يدوّر على مجرمين',train:'عم يتمرّن بالنادي',study:'عم يدرس بالمدرسة',changejob:'عم يفاوض على تبديل شغل',sleep:'نايم 😴',jail:'مسجون'};
-const PAST={talk:'حكى مع الناس بالساحة',give:'ساعد حدا',steal:'حاول يسرق',protest:'طلع يتظاهر',rest:'ارتاح',arrest:'دار بالشرطة',train:'تمرّن بالنادي',study:'درس بالمدرسة',changejob:'فاوض على تبديل شغل'};
-const hist_=(p,t)=>{p.hist.push(`يوم ${day} ⏰ ${fmt(simT)} — ${t}`);if(p.hist.length>80)p.hist.shift()};
-
-function apply(p,a){
- for(const t of TRAITS)p.traits[t]=num(p.traits[t]+num(a.traits?.[t],-10,10,0),0,100,50);
- p.mood=a.mood||p.mood;p.goal=a.goal||p.goal;
- if(p.role=='president'){
-  gov.food=num(a.food,1,200,gov.food);gov.tax=num(a.tax,0,80,gov.tax);gov.service=num(a.service,1,100,gov.service);
-  for(const k in gov.salary)gov.salary[k]=num(a.salary?.[k],0,300,gov.salary[k]);
- }
- const team=p.role=='president'?'ministers':p.role=='police'?'officers':'';
- if(team&&Array.isArray(a.members)){gov[team]=a.members.filter(m=>m&&m.name).slice(0,3);for(const m of gov[team])if(m.say)news.push(`${p.role=='police'?'👮':'🧑‍💼'} ${m.name}: ${m.say}`)}
- p.thought=a.thought||'';
- if(p.jail||p.sleeping)return;
- let act=DUR[a.action]?a.action:'rest';if(act=='work'&&!p.job)act='rest';
- const o=people.find(x=>x.name==a.target&&x!==p);let did='';
- if(act=='work')did=`بدأ دوامه (${p.job})`;
- if(act=='give'&&o){const m=num(a.amount,0,p.money,0);p.money-=m;o.money+=m;did=`أعطى ${o.name} ${m}`}
- if(act=='steal'&&o&&o.traits['القوة']>p.traits['القوة'])did=`حاول يسرق ${o.name} وما قدر`;
- else if(act=='steal'&&o){const m=num(a.amount,0,Math.min(50,o.money),10);p.money+=m;o.money-=m;did=`سرق ${m} من ${o.name}`}
- if(act=='arrest'&&o&&p.role=='police'){endAct(o);o.jail=2;o.act={k:'jail',txt:ACT.jail,from:simT,until:DAY_SEC,done:true};o.freeAt=DAY_SEC;hist_(o,`انعتقل من ${p.name}`);o.win.acts.push(`${fmt(simT)} انعتقل`);did=`اعتقل ${o.name}`}
- if(act=='protest')did='طلع يتظاهر';
- const up=t=>p.traits[t]=Math.min(100,p.traits[t]+3);
- if(act=='train'){up('القوة');did='تمرّن بالنادي'}
- if(act=='study'){up('الذكاء');did='راح يتعلم'}
- const other=a.target&&people.find(x=>x!==p&&x.job&&(x.name==a.target||x.job.includes(a.target)));
- if(act=='changejob'&&p.job&&other){if(other.traits['الرضا بالشغل']<=50){[p.job,other.job]=[other.job,p.job];p.traits['الرضا بالشغل']=other.traits['الرضا بالشغل']=60;did=`بدّل شغله مع ${other.name}`}else did=`طلب يبدّل مع ${other.name} وما قبل`}
- p.at={work:'market',talk:'square',give:'square',protest:'square',steal:o?'h'+o.name:'home',arrest:'jail',train:'gym',study:'school',changejob:'market',rest:p.role=='president'?'palace':p.role=='police'?'police':'home'}[act]||p.at;
- endAct(p);
- const h=act=='work'?num(a.hours,2,8,6):num(a.hours,1,6,DUR[act]),until=Math.min(simT+h*HR,NIGHT_T);
- p.act={k:act,txt:did||ACT[act],from:simT,until,cust:0,earned:0,next:simT+HR*(.7+Math.random()*.6),done:false};p.freeAt=until;
- p.doing=did||a.say||ACT[act];p.bubbleUntil=Date.now()+20000;
- news.push(`${p.face} ${p.name}: ${a.say||'...'}${did?' ['+did+']':''}`);
- p.memory.push(`يوم ${day}: ${a.thought||a.say||''} ${did}`);if(p.memory.length>40)p.memory.shift();
- hist_(p,`${ACT[act]} حتى ${fmt(until)}${did?' ('+did+')':''}`);
- if(act!='work')p.win.acts.push(`${fmt(simT)} ${did||PAST[act]||ACT[act]}`);
-}
-function endAct(p){const a=p.act;if(!a||a.done)return;a.done=true;
- if(a.k=='work'){const t=`اشتغل ${p.job||''} (${fmt(a.from)}–${fmt(a.until)}) وخدم ${a.cust} زبون وكسب ${a.earned}`;hist_(p,t);p.win.acts.push(t)}}
-function serve(p,a){ // زبون عشوائي بيدفع، بدون استدعاء ذكاء صناعي
- const pool=people.filter(x=>x!==p&&!x.jail&&!x.sleeping&&x.money>0),o=pool[Math.random()*pool.length|0];
- if(!o)return;const m=Math.min(Math.round(gov.service*(.5+p.traits['الذكاء']/100)),o.money);
- p.money+=m;o.money-=m;a.cust++;a.earned+=m;p.earnDay+=m;
-}
-function goSleep(p){if(p.sleeping)return;endAct(p);p.sleeping=true;p.act={k:'sleep',txt:ACT.sleep,from:simT,until:DAY_SEC,done:true};p.freeAt=DAY_SEC;p.at='home';hist_(p,'راح ينام');p.win.acts.push(`${fmt(simT)} راح ينام`)}
-
-// ===== طابور طلبات الذكاء الصناعي =====
-const queue=[];let inflight=0,errs=0;
-function enqueue(p){if(p.pending)return;p.pending=true;queue.push(p);pump()}
-function pump(){while(inflight<CONC&&queue.length){const p=queue.shift();inflight++;decide(p).finally(()=>{inflight--;pump()})}}
-async function decide(p){
- p.thinking=true;dirty=true;
- try{const a=await ask(p);status='';apply(p,a);errs=0}
- catch(e){news.push(`⚠️ ${p.name}: ${e.message}`);errs++;p.freeAt=simT+HR;p.act={k:'rest',txt:'عم يرتاح (ما قدر يفكر)',from:simT,until:p.freeAt,done:true};
-  if(errs>=3){setRunning(false);news.push('⏸️ وقفت اللعبة لأنو صار 3 أخطاء ورا بعض. تأكد من المفتاح واسم النموذج.')}}
- p.pending=false;p.thinking=false;dirty=true;
-}
-
-function startDay(){
- day++;news.push(`—— اليوم ${day} ——`);
- for(const p of people){
-  p.sleeping=false;p.act=null;p.freeAt=0;p.earnDay=0;
-  const was=p.jail;if(p.jail)p.jail--;if(was)continue;
-  const pay=Math.min(gov.salary[p.role],Math.max(0,gov.treasury)),tax=Math.round(pay*gov.tax/100);
-  p.money+=pay-tax;gov.treasury-=pay-tax;
-  if(p.money>=gov.food){p.money-=gov.food;gov.treasury+=gov.food;p.hunger=0}else p.hunger++;
- }
- dirty=true;
-}
-function summarize(endT){
- const lines=people.map(p=>{const w=p.win,a=p.act;
-  const now=p.jail?' | 🔒 مسجون':a&&!a.done&&a.k!='sleep'?` | هلق: ${a.txt}${a.k=='work'?` (لحد هلق خدم ${a.cust} وكسب ${a.earned})`:''}`:'';
-  const l=`${p.face} ${p.name} (${p.job||ROLE[p.role]}): ${w.acts.join('، ')||(p.sleeping?'نايم 😴':'ما عمل شي ملحوظ')} | 💰 ${w.m0} ← ${p.money}${now}`;
-  p.win={m0:p.money,acts:[]};return l});
- lines.push(`🏦 الخزينة ${gov.treasury} | 🍞 الأكل ${gov.food} | 🛠️ الخدمة ${gov.service} | 🧾 الضريبة ${gov.tax}%`);
- summaries.push({d:day,label:`${fmt(winFrom)} – ${fmt(endT)}`,lines});if(summaries.length>96)summaries.shift();
- news.push(`📋 ملخص ${fmt(winFrom)} – ${fmt(endT)} جاهز`);winFrom=endT%DAY_SEC;dirty=true;
-}
-function sim(){
- for(const p of people){
-  if(p.jail)continue;
-  if(simT>=NIGHT_T){goSleep(p);continue}
-  const a=p.act;
-  if(a&&a.k=='work'&&!a.done){while(a.next<=simT&&a.next<a.until){serve(p,a);a.next+=HR*(.7+Math.random()*.6)}}
-  if(a&&!a.done&&simT>=a.until)endAct(p);
-  if(!p.pending&&simT>=p.freeAt)enqueue(p);
- }
-}
-function advance(s){
- simT+=s;sim();
- if(simT>=DAY_SEC){summarize(DAY_SEC);simT-=DAY_SEC;sumIdx=0;startDay()}
- else{const i=Math.floor(simT/SUM_SEC);if(i>sumIdx){summarize(i*SUM_SEC);sumIdx=i}}
- dirty=true;
-}
-let lastTs=Date.now(),tickN=0,wl=null;
-async function lock(on){try{if(on&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}else if(!on&&wl){await wl.release();wl=null}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(running&&document.visibilityState=='visible')lock(true)});
-function setRunning(on){running=on;lastTs=Date.now();$('start').textContent=on?'⏸️ إيقاف مؤقت':'▶️ تشغيل';if(on&&day==0)startDay();lock(on);dirty=true}
-function tick(){
- const now=Date.now(),dt=Math.min((now-lastTs)/1000,120);lastTs=now;
- if(running){let left=dt*speed;while(left>0){const x=Math.min(left,30);left-=x;advance(x)}}
- tickN++;
- if(dirty||tickN%2==0){dirty=false;draw()}
- if(openP&&$('dlg').open&&$('live'))$('live').innerHTML=liveHTML(openP);
- if(tickN%15==0)save();
- document.title=`${fmt(simT)} يوم ${day} — المدينة الصغيرة`;
-}
-$('start').onclick=()=>setRunning(!running);
-$('speed').onclick=()=>{speed=speed==1?10:speed==10?60:1;$('speed').textContent=`⏩ السرعة ×${speed}`};
-$('add').onclick=()=>{if(people.filter(p=>p.role=='citizen').length>=JOBS.length){alert('كل الوظائف مليانة');return}const n=prompt('اسم المواطن؟')?.trim();if(n&&!people.some(p=>p.name==n)){people.push(person(n,'citizen',faces[people.length%faces.length]));draw()}};
-let wiping=false,armed=false;
-function save(){if(wiping)return;try{localStorage.setItem('minicity',JSON.stringify({day,simT,sumIdx,winFrom,summaries:summaries.slice(-96),gov,news:news.slice(-100),people:people.map(p=>({...p,key:'',pending:false,thinking:false})),set:['type','url','model'].map(i=>$(i).value)}))}catch(e){}}
-addEventListener('pagehide',save);
-try{const s=JSON.parse(localStorage.getItem('minicity'));if(s){day=s.day;simT=s.simT||0;sumIdx=s.sumIdx||0;winFrom=s.winFrom||0;summaries=s.summaries||[];news=s.news;Object.assign(gov,s.gov);people.splice(0,people.length,...s.people);people.forEach(p=>{p.pending=false;p.thinking=false});['type','url','model'].forEach((i,n)=>$(i).value=s.set[n])}}catch(e){}
-$('dlg').onclose=()=>{openP=null;draw()};
-$('reset').onclick=()=>{const b=$('reset');
- if(!armed){armed=true;b.textContent='⚠️ اكبس كمان مرة للمسح';setTimeout(()=>{armed=false;b.textContent='🗑️ لعبة جديدة'},4000);return}
- wiping=true;running=false;try{localStorage.setItem('minicityset',JSON.stringify(['type','url','model'].map(i=>$(i).value)));localStorage.removeItem('minicity')}catch(e){}location.reload()};
-try{const v=JSON.parse(localStorage.getItem('minicityset'));if(v){['type','url','model'].forEach((i,n)=>$(i).value=v[n]);localStorage.removeItem('minicityset')}}catch(e){}
-draw();setInterval(tick,1000);
-</script>
-</body>
-</html>
+const $=s=>document.querySelector(s),rnd=Math.random,cl=(v,a=0,b=100)=>Math.max(a,Math.min(b,v)),pick=a=>a[rnd()*a.length|0];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const Z0={farm:[15,10,'🌾','المزرعة'],bakery:[50,10,'🥖','الفرن'],resto:[85,10,'🍲','المطعم'],police:[15,36,'🚓','الشرطة'],clinic:[50,36,'🏥','المستوصف'],hall:[85,36,'🏛️','البلدية'],school:[15,62,'🏫','المدرسة'],bank:[50,62,'🏦','المصرف'],groc:[85,62,'🛒','البقالة'],yard:[15,88,'🔨','الورشة'],home:[50,88,'🏠','السكن'],park:[85,88,'🌳','الحديقة']};
+const J=[['رئيس مركز شرطة','police','اعتقالات','c'],['شرطي دورية','police','اعتقالات','c'],['شرطي دورية','police','اعتقالات','t'],['طبيب','clinic','مرضى عولجوا','e'],['صيدلي','clinic','أدوية صُرفت','h'],['أستاذ','school','دروس','e'],['طباخ','resto','وجبات طُبخت','d'],['نادل','resto','طلبات خُدمت','s'],['خباز','bakery','أرغفة','d'],['بقال','groc','مبيعات','g'],['مزارع','farm','كغ محصول','d'],['عامل مخزن','farm','شحنات','d'],['بنّاء','yard','ورشات','d'],['كهربائي','yard','تصليحات','a'],['نجار','yard','قطع','d'],['سائق','hall','مشاوير','s'],['عامل نظافة','park','شوارع نُظفت','h'],['موظف بلدية','hall','معاملات','h'],['مصرفي','bank','قروض','g'],['حلاق','park','زبائن','s']];
+const EM={joy:'فرح',sadness:'حزن',fear:'خوف',anger:'غضب',hate:'كره',envy:'حسد',greed:'طمع',hope:'أمل',lonely:'وحدة',guilt:'ذنب',shame:'خزي',trust:'ثقة'};
+const EC={joy:'#eab308',sadness:'#3b82f6',fear:'#8b5cf6',anger:'#ef4444',hate:'#7f1d1d',envy:'#16a34a',greed:'#ca8a04',hope:'#06b6d4',lonely:'#64748b',guilt:'#a16207',shame:'#be185d',trust:'#14b8a6'};
+const DEC={hate:.03,greed:.01};
+const base=(a,k)=>({joy:45,sadness:15,fear:(100-a.tr.c)*.3,anger:a.tr.t*.3,hate:8,envy:a.tr.g*.25,greed:a.tr.g*.7,hope:35+a.tr.a*.3,lonely:20+a.tr.s*.2,guilt:5+a.tr.h*.1,shame:5,trust:30+a.tr.e*.2})[k];
+const NM='سامر،ليلى،أبو خالد،ريما،يوسف،هدى،كريم،نور،جميل،دعاء،طارق،سلمى،فادي،مي،رامي،رنا،حسام،لينا،بشار،دانا،زياد،سهى،وليد،رولا،عمر'.split('،');
+let t=0,stock=1250,meds=40,treas=20000,speed=1,sel=null,pend=[],C={},log=[],A=[],price=5,W=90,mayor=null,promise='',cand=[],Pn=0,pt=0,protesting=false,elecDay=-1,rallyOn=false;
+const T=()=>10+rnd()*85|0;
+A=NM.map((n,i)=>{const a={id:i,n,sex:i%2,age:i===2?55:22+(rnd()*38|0),p:null,kids:0,hoard:0,vote:null,voteWhy:'',bribed:-1,tr:{g:T(),e:T(),c:T(),a:T(),t:T(),h:T(),s:T(),d:T()},money:1000,hunger:15+rnd()*25,en:85,sick:0,em:{},job:null,cnt:0,zone:'home',jail:0,sleep:false,act:'يصحى',mem:[],rel:{},think:'',say:'',ox:rnd()*14-7,oy:rnd()*10-5,hue:i*14.4};for(const k in EM)a.em[k]=base(a,k);return a});
+const rel=(a,b)=>a.rel[b.id]||(a.rel[b.id]={t:45,f:40,r:0,l:0});
+const K={},major=[];const ev=(x,p=1)=>{pend.push([x,p]);const m={'🥷':'سرقات','😬':'سرقة فاشلة','🚓':'اعتقالات','💵':'رشاوى','👊':'عراكات','👶':'مواليد','💍':'زواج','💔':'غيرة/طلاق','📦':'احتكار','🕵':'اختلاس','✊':'مظاهرات','🤒':'أمراض'}[[...x][0]];if(m)K[m]=(K[m]||0)+1;if(p>=4){major.unshift(clk()+' '+x);if(major.length>30)major.length=30}};
+const hlog=(a,x)=>{(a.hist=a.hist||[]).unshift('يوم '+DAY()+' '+clk()+' — '+x);if(a.hist.length>60)a.hist.length=60};const mem=(a,x)=>{a.mem.unshift(clk()+' '+x);a.mem.length=Math.min(a.mem.length,6);hlog(a,'📝 '+x)};
+const E=(a,k,d)=>a.em[k]=cl(a.em[k]+d);
+const clk=()=>{const m=360+t*15,h=(m%1440/60|0),mm=m%60;return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0')};
+const HR=()=>(360+t*15)%1440/60|0, MIN=()=>(360+t*15)%60, DAY=()=>(360+t*15)/1440+1|0;
+const bump=ti=>{const w=A.filter(x=>x.job&&x.job.t===ti);if(w.length)pick(w).cnt++};
+const cops=()=>A.filter(x=>x.job&&x.job.z==='police'&&!x.jail&&!x.sleep&&x.sick<50);
+// job fair
+(()=>{const left=J.map(([t,z,l,k])=>({t,z,l,k}));[...A].sort(()=>rnd()-.5).forEach(a=>{let b=-1,bs=-1;left.forEach((j,i)=>{const s=a.tr[j.k]+rnd()*45+(j.k==='g'?a.em.greed*.2:0);if(s>bs){bs=s;b=i}});a.job=left.splice(b,1)[0]});
+const un=[...A].sort((x,y)=>y.tr.d+rnd()*40-x.tr.d-rnd()*40).slice(0,5);un.forEach(a=>a.job=null);
+const taken=[];J.forEach((j,i)=>{});
+// 20 jobs for 20 best
+A.forEach(a=>{});
+})();
+// ensure exactly 20 jobs: re-run properly
+(()=>{A.forEach(a=>a.job=null);const left=J.map(([t,z,l,k])=>({t,z,l,k}));[...A].sort(()=>rnd()-.5).forEach(a=>{if(!left.length)return;let b=0,bs=-1;left.forEach((j,i)=>{const s=a.tr[j.k]+rnd()*45;if(s>bs){bs=s;b=i}});a.job=left.splice(b,1)[0]});ev('🎪 معرض الوظائف: توظّف '+A.filter(a=>a.job).length+' وبقي '+A.filter(a=>!a.job).length+' بلا عمل',5)})();
+const PN={wage:'رفع الرواتب',food:'تخفيض سعر الأكل',security:'أمن أقوى'},WH={f:'العلاقة الشخصية',s:'السمعة',p:'الوعد الانتخابي',b:'الرشوة',h:'ضغط العائلة',i:'تقييم الحكم الحالي'};
+const repOf=c=>{let s=0;A.forEach(o=>{if(o===c)return;const r=o.rel[c.id]||{t:45,f:40,r:0};s+=r.f*.5+r.t*.5-r.r*.8});return s/(A.length-1)};
+function griev(o){if(!mayor||o===mayor)return 0;const r=o.rel[mayor.id]||{t:45,f:40,r:0};return o.em.anger*.25+(price-5)*6+(o.hunger>60?12:0)+(o.money<150?12:0)+(o.job?0:10)+r.r*.4-r.t*.15-r.f*.1+(o.em.hope<25?10:0)+((promise==='food'&&price>6)?15:0)+(treas<0?15:0)}
+function protest(){Pn=A.filter(x=>x.act.startsWith('مظاهرة')).length;A.forEach(x=>{if(x.zone==='plaza'&&!x.act.startsWith('مظاهرة'))E(x,'anger',Pn*.4)});
+if(!mayor){pt=0;protesting=false;return}
+if(Pn>=5&&!protesting){protesting=true;ev('✊ مظاهرة بالساحة ضد '+mayor.n+' ('+Pn+' شخص)',5);E(mayor,'fear',15);E(mayor,'anger',10)}
+if(Pn<2&&protesting){protesting=false;pt=0;ev('انتهت المظاهرة بالساحة',3)}
+if(!protesting)return;pt++;const ps=A.filter(x=>x.act.startsWith('مظاهرة')),m=mayor;
+if(pt%4===0){if(m.tr.e>50&&m.tr.h>35){price=Math.max(3,price-1.5);W=Math.min(130,W+5);ps.forEach(x=>{E(x,'anger',-10);E(x,'hope',10)});ev('🏛 '+m.n+' استجاب للمتظاهرين: خفّض السعر لـ'+price+' ورفع الرواتب',4)}
+else if(m.tr.t>55||m.tr.g>60){const cs=cops(),k=Math.min(2,cs.length,ps.length);for(let i=0;i<k;i++){const x=pick(ps);x.jail=6;x.sick=Math.max(x.sick,22);E(x,'anger',20);E(x,'shame',10);cs[i].cnt++}ps.forEach(x=>E(x,'fear',15));ev('🚓 قُمعت المظاهرة: اعتُقل '+k+' بأمر '+m.n,5)}
+else{E(m,'joy',-6);ev('😶 '+m.n+' تجاهل المتظاهرين',3)}}
+if(pt>=8&&Pn>=Math.ceil(A.length*.3)){ev('✊👑 سقط '+m.n+' بعد مظاهرة '+Pn+' شخص — انتخابات مبكرة بكرا',5);mem(m,'أسقطتني المظاهرة');E(m,'shame',40);E(m,'sadness',30);E(m,'hate',15);ps.forEach(x=>{E(x,'joy',20);E(x,'hope',15);E(x,'anger',-15)});mayor=null;promise='';W=90;elecDay=DAY()+1;pt=0;protesting=false}}
+function love(a,o){if(a.sex===o.sex||Math.abs(a.age-o.age)>15)return;const r=rel(a,o),q=rel(o,a),d=3+rnd()*5;r.l+=d;q.l+=d*.8;
+if(r.l>30)[[a,o],[o,a]].forEach(([x,y])=>{if(x.p!=null&&x.p!==y.id){const pr=A[x.p];E(pr,'envy',15);E(pr,'anger',12);rel(pr,x).r+=10;if(rnd()<.4)ev('💔 غيرة: '+pr.n+' شاف '+x.n+' مع '+y.n,3)}});
+if(a.p==null&&o.p==null&&r.l>60&&q.l>55&&r.f>55&&r.t>50){a.p=o.id;o.p=a.id;[a,o].forEach(x=>{E(x,'joy',30);E(x,'lonely',-30)});ev('💍 '+a.n+' و'+o.n+' تزوجوا',5);mem(a,'تزوجت '+o.n);mem(o,'تزوجت '+a.n)}}
+function daily(){price=Math.max(3,price-.5);if(promise==='food')price=Math.min(price,4);
+A.forEach(a=>{if(a.p!=null&&a.id<a.p){const b=A[a.p],r=rel(a,b),q=rel(b,a);r.f+=1;q.f+=1;
+if(r.r>55||q.r>55||r.t<15){a.p=null;b.p=null;[a,b].forEach(x=>{E(x,'sadness',25);E(x,'anger',15)});ev('💔 طلاق '+a.n+' و'+b.n,4)}
+else if(rnd()<.04){a.kids++;b.kids++;[a,b].forEach(x=>E(x,'joy',25));ev('👶 مولود جديد عند '+a.n+' و'+b.n,4)}}
+if(a.kids){const c=a.kids*(a.p!=null?3:6);const p=Math.min(a.money,c);a.money-=p;treas+=p}});
+if(mayor&&mayor.tr.g>70&&mayor.tr.h<45&&rnd()<.3){treas-=300;mayor.money+=300;ev('🕵 اختلاس من خزينة البلدية',5);A.forEach(o=>{if(o!==mayor&&rnd()<.25){rel(o,mayor).t-=20;rel(o,mayor).r+=15;mem(o,'سمعت إنو الرئيس '+mayor.n+' سرق من الخزينة')}})}}
+function runFor(){A.forEach(a=>{a.bribed=-1;a.voteWhy='';a.vote=null});const s=A.map(a=>({a,v:a.tr.a*.5+a.em.hope*.3+a.em.trust*.2+(a.money>400?12:0)-a.em.shame*.3+rnd()*15})).filter(x=>x.v>48&&!x.a.jail).sort((x,y)=>y.v-x.v).slice(0,3);
+if(s.length<2){cand=[];ev('🗳 ما ترشح كفاية والحكم الحالي مستمر',3);return}
+cand=s.map((x,i)=>({a:x.a,i,pr:x.a.tr.e>55?'food':x.a.tr.c>55?'security':'wage',n:0}));
+cand.forEach(c=>{const a=c.a;mem(a,'ترشحت للبلدية ووعدت: '+PN[c.pr]);if(a.tr.h<45&&a.money>400){A.filter(o=>o!==a).sort(()=>rnd()-.5).slice(0,4).forEach(o=>{o.bribed=c.i;o.money+=30;a.money-=30;rel(o,a).t+=5});ev('💰 '+a.n+' اشترى أصوات',4)}});
+ev('🗳 ترشح للبلدية: '+cand.map(c=>c.a.n+' ('+PN[c.pr]+')').join('، '),5)}
+function tally(){if(cand.length<2)return;const why={};
+A.forEach(o=>{let best=null,bs=20,bw='';cand.forEach(c=>{const r=o.rel[c.a.id]||{t:45,f:40,r:0},f={f:r.f*.35+r.t*.2-r.r*.6,s:repOf(c.a)*.3,p:c.pr==='wage'?(o.money<500?15:5)+(o.job?0:8):c.pr==='food'?(o.hunger>40||o.money<300?18:5):o.em.fear*.35,b:o.bribed===c.i?35:0,h:(o.p!=null&&A[o.p].vote===c.a.id)?12:0,i:c.a===mayor?o.em.joy*.1-o.em.anger*.15:0};
+let s=rnd()*12;for(const k in f)s+=f[k];if(s>bs){bs=s;best=c;bw=Object.keys(f).sort((x,y)=>Math.abs(f[y])-Math.abs(f[x]))[0]}});
+o.vote=best?best.a.id:null;setTimeout(()=>hlog(o,'🗳 '+o.voteWhy),0);if(best){best.n++;why[bw]=(why[bw]||0)+1;o.voteWhy='صوّت لـ'+best.a.n+' بسبب '+WH[bw]}else o.voteWhy='ما صوّت'});
+cand.sort((x,y)=>y.n-x.n);const w=cand[0],ab=A.filter(o=>o.vote==null).length;mayor=w.a;promise=w.pr;W=promise==='wage'?115:90;
+cand.forEach((c,i)=>{if(i){E(c.a,'sadness',12);E(c.a,'shame',8);if(c.a.em.envy>30||c.a.tr.t>60)rel(c.a,w.a).r+=10}});E(w.a,'joy',25);E(w.a,'hope',10);
+ev('🗳 فاز '+w.a.n+' بـ'+w.n+' صوت ('+cand.slice(1).map(c=>c.a.n+' '+c.n).join('، ')+'، امتنع '+ab+') · أسباب الناخبين: '+Object.entries(why).map(([k,v])=>WH[k]+' '+v).join('، '),5);mem(w.a,'فزت برئاسة البلدية');cand=[]}
+// map
+const Z={farm:[14,9,'🌾','المزرعة','#ffd966'],bakery:[50,9,'🥖','الفرن','#f4a261'],resto:[86,9,'🍲','المطعم','#ef8354'],police:[14,28,'🚓','الشرطة','#6c8ef5'],hall:[50,28,'🏛️','البلدية','#c9b6f2'],clinic:[86,28,'🏥','المستوصف','#ff8fab'],school:[14,50,'🏫','المدرسة','#ffd6a5'],plaza:[50,50,'⛲','الساحة'],groc:[86,50,'🛒','البقالة','#9be2a8'],yard:[14,72,'🔨','الورشة','#b8c0ff'],bank:[50,72,'🏦','المصرف','#8ad6d0'],park:[86,72,'🌳','الحديقة','#7bd88f'],home:[50,91,'🏠','السكن','#ffb4a2']};
+const M=$('#map');
+[[18.5,'h'],[39,'h'],[61,'h'],[81.5,'h'],[32,'v'],[68,'v']].forEach(([p,k])=>{const d=document.createElement('div');d.className='rd '+k;d.style[k==='h'?'top':'left']=p+'%';M.appendChild(d)});
+[[3,18,'🌳'],[97,18,'🌲'],[32,4,'🌷'],[68,4,'🌳'],[3,40,'🌲'],[97,39,'🌳'],[32,62,'🌷'],[68,62,'🌲'],[4,82,'🌳'],[96,82,'🌲'],[32,96,'🌳'],[68,97,'🌷'],[24,39,'🌸'],[76,39,'🌸'],[3,60,'🌳'],[97,60,'🌷']].forEach(([x,y,e])=>{const d=document.createElement('div');d.className='tre';d.style.left=x+'%';d.style.top=y+'%';d.textContent=e;M.appendChild(d)});
+for(let i=0;i<2;i++){const d=document.createElement('div');d.className='cl';d.textContent='☁️';d.style.animationDelay=(-i*35)+'s';d.style.top=(2+i*6)+'%';M.appendChild(d)}
+for(const k in Z){if(k==='plaza')continue;const d=document.createElement('div');d.className='z';d.style.left=Z[k][0]+'%';d.style.top=Z[k][1]+'%';d.style.setProperty('--bc',Z[k][4]);const i=document.createElement('i');i.textContent=Z[k][2];d.append(i,Z[k][3]);M.appendChild(d)}
+const pl=document.createElement('div');pl.className='pl';pl.id='pl';pl.append('⛲');const pb=document.createElement('b');pb.textContent='الساحة';pl.appendChild(pb);M.appendChild(pl);
+const nt=document.createElement('div');nt.className='nt';nt.id='nt';nt.style.opacity=0;M.appendChild(nt);
+const face=a=>{const e=a.em;return a.jail?'😤':a.sleep?'😴':a.sick>35?'🤢':a.hunger>75?'😫':a.act.startsWith('مظاهرة')?'😡':e.anger>60?'😠':e.sadness>55?'😢':e.fear>55?'😨':(e.envy>55||e.hate>55)?'😒':e.joy>60?'😄':'🙂'};
+A.forEach(a=>{const d=document.createElement('div');d.className='ag';const sp=document.createElement('span'),sm=document.createElement('small');sm.textContent=a.n;d.append(sp,sm);d.style.background='hsl('+a.hue+' 70% 72%)';d.onclick=()=>{sel=sel===a?null:a;draw()};a.el=d;M.appendChild(d)});
+function victim(a){let b=null,bs=0;for(let i=0;i<5;i++){const o=pick(A);if(o===a||o.jail)continue;const p=o.money*(.6+rnd()*.8);if(p>bs){bs=p;b=o}}return bs>150?b:null}
+function needy(a){let b=null,bs=1e9;for(let i=0;i<5;i++){const o=pick(A);if(o===a)continue;const s=o.money-(o.sick>30?200:0)-(o.hunger>70?150:0);if(s<bs){bs=s;b=o}}return bs<250?b:null}
+function enemy(a){let b=null,m=35;for(const id in a.rel)if(a.rel[id].r>m){m=a.rel[id].r;b=A[id]}return b}
+function feel(a){const f=Object.entries(a.em).filter(([k,v])=>v>35&&!['trust','hope'].includes(k)||v>60).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([k,v])=>(v>70?'جداً ':'')+EM[k]);if(a.hunger>70)f.push('جوعان');if(a.sick>35)f.push('مريض');if(a.en<25)f.push('مرهق');return f.join('، ')||'عادي'}
+function fallback(a){const e=a.em,en=enemy(a);if(a.hunger>75)return['معدتي عم تصرخ، لازم آكل هلأ.',''];if(a.sick>40)return['تعبان كتير، ما عاد فيني.',''];if(en&&e.hate>45)return['ما رح أنسى شو عمل '+en.n+'.',''];if(e.envy>55)return['ليش هو معو وأنا لأ؟',''];if(e.lonely>55)return['حدا بيسأل عني؟',''];if(e.fear>55)return['حاسس إنو شي رح يصير.',''];if(e.joy>60)return['الدنيا حلوة اليوم.','صباح الخير!'];return['يوم عادي.','']}
+function decide(a,h){const T=a.tr,e=a.em,n=h>=23||h<6,day=h>=8&&h<17,s={};
+s.sleep=(100-a.en)*1.1+(n?55:0)-(a.hunger>85?60:0);
+s.eat=a.money>=price&&stock>0?a.hunger*1.35+([7,8,13,14,19,20].includes(h)?20:0):-9;
+s.heal=a.money>=15&&meds>0?a.sick*1.7:-9;
+s.work=a.job?(day?62+T.d*.25-e.anger*.2-a.sick*.5-(a.en<25?35:0):-9):(day?(a.money<400?48:20)+T.d*.1:-9);
+const v=victim(a);s.steal=v?e.greed*.55+e.envy*.6+(a.hunger>65?a.hunger*.4:0)+(a.money<40?25:0)-T.h*.75-e.fear*.35-e.guilt*.3-(cops().length?6:0):-9;
+const nd=needy(a);s.give=nd&&a.money>250?T.e*.5+e.guilt*.7-T.g*.5:-9;
+s.talk=e.lonely*.8+T.s*.35+8;const en=enemy(a);s.confront=en&&e.hate>45?e.hate*.6+e.anger*.5-e.fear*.5:-9;s.rest=22+e.sadness*.2;s.hoard=a.job&&['بقال','خباز','طباخ'].includes(a.job.t)&&day&&(stock>100||a.hoard>0)?40+e.greed*.5+T.g*.3-T.h*.5:-9;
+const gv=griev(a);s.protest=mayor&&gv>35?gv*1.3+T.c*.15-e.fear*.4-5+Pn*4:-9;s.talk+=A.filter(x=>x.zone==='plaza'&&x!==a).length*3+(rallyOn?25:0);let b='rest',bs=-99;for(const k in s){const x=s[k]+rnd()*18;if(x>bs){bs=x;b=k}}
+a.sleep=false;C[b]=(C[b]||0)+1;
+switch(b){
+case'sleep':a.sleep=true;a.zone='home';a.act='نايم 😴';break;
+case'eat':{stock--;treas+=price;a.money-=price;a.hunger=cl(a.hunger-48);const z=pick(['resto','groc','home','bakery']);a.zone=z;a.act='عم ياكل 🍽';if(z==='resto'){bump('طباخ');bump('نادل')}if(z==='groc')bump('بقال');if(z==='bakery')bump('خباز');E(a,'joy',8);E(a,'anger',-6);break}
+case'heal':{a.money-=15;meds--;treas+=15;a.zone='clinic';a.act='عند الطبيب 💊';const d=A.find(x=>x.job&&x.job.t==='طبيب'&&x.sick<30);if(d)d.cnt++;bump('صيدلي');a.sick=Math.max(0,a.sick-(d?65:35));E(a,'sadness',-12);E(a,'fear',-10);E(a,'joy',6);ev(a.n+' راح للطبيب',1);break}
+case'work':if(a.job){a.zone=a.job.z;a.act='بشتغل: '+a.job.t;const g=a.job.t;a.cnt+=g==='مزارع'?8:1;if(g==='مزارع')stock+=8;if(g==='خباز')stock+=4;if(g==='عامل مخزن')stock+=3;E(a,'joy',.4)}else{a.zone=pick(['yard','hall','park']);a.act='شغل يومي 🪣';a.money+=8}break;
+case'steal':{a.zone=v.zone;const amt=Math.min(10+(v.money*.15|0),120),ok=rnd()<(promise==='security'?.4:.6);if(ok){a.money+=amt;v.money-=amt;a.act='سرق 🥷';E(a,'joy',6);E(a,'fear',12);E(a,'guilt',a.tr.h*.4);E(v,'anger',30);E(v,'hate',20);E(v,'fear',12);E(v,'trust',-20);if(rnd()<.6){rel(v,a).r+=35;rel(v,a).t-=30;mem(v,'اكتشفت إنو '+a.n+' سرقني');ev('🥷 '+a.n+' سرق '+amt+' من '+v.n,3)}else{mem(v,'ضاعت مني مصاري ومش عارف مين');ev('🥷 سرقة بالحي: '+v.n+' خسر '+amt,3)}mem(a,'سرقت '+amt+' من '+v.n);
+const c=cops();if(c.length&&rnd()<(promise==='security'?.5:.3)){const cp=pick(c);if(a.money>200&&a.tr.h<50&&cp.tr.g>40&&cp.tr.h<60&&rnd()<.5){a.money-=100;cp.money+=100;E(cp,'guilt',8);mem(cp,'قبلت رشوة من '+a.n);ev('💵 رشوة: '+a.n+' دفع لـ'+cp.n+' ليسكت',4)}else{a.jail=8;a.money=Math.max(0,a.money-amt-30);v.money+=amt+30;cp.cnt++;E(a,'shame',40);E(a,'anger',20);a.act='محتجز ⛓';ev('🚓 اعتقال '+a.n+' بتهمة السرقة',4)}}}else{a.act='فشل بالسرقة';E(a,'fear',20);E(a,'shame',10);ev('😬 '+a.n+' حاول يسرق '+v.n+' وفشل',2)}break}
+case'give':{a.zone=nd.zone;const amt=Math.min(a.money*.1|0,150);a.money-=amt;nd.money+=amt;E(a,'guilt',-20);E(a,'joy',8);E(nd,'joy',15);E(nd,'trust',10);E(nd,'hate',-8);rel(nd,a).f+=20;rel(nd,a).t+=15;a.act='عم يتبرع 🤝';mem(nd,a.n+' ساعدني بـ'+amt);ev('🤝 '+a.n+' ساعد '+nd.n+' بـ'+amt,3);break}
+case'talk':{const pool=A.filter(x=>x!==a&&x.zone==='plaza'&&!x.sleep&&!x.jail&&!x.act.startsWith('مظاهرة')),o=pool.length?pick(pool):null;a.zone='plaza';if(!o){a.act='بالساحة عم يدور على حدا 💬';E(a,'lonely',-1);break}a.act='عم يحكي مع '+o.n+' 💬';const r=rel(a,o);if(r.r>40){E(a,'anger',8);E(o,'anger',8);ev('😠 توتر بين '+a.n+' و'+o.n,2)}else{r.t+=4;r.f+=5;const q=rel(o,a);q.t+=3;q.f+=4;love(a,o);E(a,'lonely',-12);E(o,'lonely',-6);E(a,'joy',4);const c=pick(A);if(c!==a&&c!==o&&rnd()<.5){const x=rel(o,c),y=rel(a,c);x.r+=(y.r-x.r)*.25;if(y.r>30)ev('🗣 نميمة: '+a.n+' حكى لـ'+o.n+' عن '+c.n,2)}}break}
+case'confront':{a.zone=en.zone;a.act='يواجه '+en.n+' 😤';E(en,'anger',22);rel(en,a).r+=15;E(a,'anger',-18);E(a,'hate',-5);if(a.em.anger>60&&en.em.anger>60&&rnd()<.5){a.sick=Math.max(a.sick,22);en.sick=Math.max(en.sick,28);ev('👊 تعارك '+a.n+' و'+en.n,4)}else ev('😤 '+a.n+' واجه '+en.n,2);break}
+case'protest':{a.zone='plaza';a.act='مظاهرة ✊ ضد '+mayor.n;E(a,'anger',-2);E(a,'lonely',-5);E(a,'hope',2);rel(a,mayor).r+=1;A.forEach(x=>{if(x!==a&&x.zone==='plaza'&&x.act.startsWith('مظاهرة')){rel(a,x).t+=1;rel(a,x).f+=1}});break}
+case'hoard':{a.zone=a.job.z;if(a.hoard>0&&stock<500){const g=a.hoard*price*.6;stock+=a.hoard;a.money+=g;treas-=g;ev('📦 '+a.n+' باع مخزونه المحتكر بسعر '+price,3);a.hoard=0;a.act='يبيع بسعر عالي 💰'}else{const q=Math.min(30,stock);stock-=q;a.hoard+=q;price=Math.min(12,price+1);a.act='يخزّن بضاعة 📦';E(a,'greed',3);if(rnd()<.5)ev('📦 احتكار: '+a.n+' خزّن بضاعة وصار سعر الوجبة '+price,3)}break}
+default:a.zone='park';a.act='يرتاح 🌳';E(a,'joy',3)}if(a.act!==a.la){hlog(a,a.act);a.la=a.act}}
+function step(){t++;const h=HR(),m=MIN();
+if(h===8&&m===0){A.forEach(a=>{const p=Math.min(a.money,25);a.money-=p;treas+=p});daily()}
+const ED=DAY()%3===2||DAY()===elecDay;rallyOn=ED&&h>=9&&h<18;if(ED&&h===9&&m===0)runFor();
+if(ED&&h===18&&m===0)tally();
+if(h===12&&m===0){treas+=400;meds+=3}
+if(h===17&&m===0){let late=treas<0;A.forEach(a=>{if(a.job&&!late){a.money+=W;treas-=W;hlog(a,'💵 قبض راتب '+W)}else if(a.job){E(a,'anger',10);E(a,'fear',8)}});if(late)ev('💸 الرواتب متأخرة والناس غاضبة',4)}
+A.forEach(a=>{
+a.hunger=cl(a.hunger+(a.sleep?.5:1.3));a.en=cl(a.en+(a.sleep?4:-.9));if(a.hunger>75&&!a.hf){a.hf=1;hlog(a,'😫 جوع شديد')}if(a.hunger<50)a.hf=0;if(a.sick>35&&!a.sf){a.sf=1;hlog(a,'🤒 صار مريض')}if(a.sick<10)a.sf=0;
+if(a.sick>0)a.sick=cl(a.sick+(a.sick>=40?.5:-.3));else if(rnd()<.004+(a.hunger>85?.02:0)+(a.en<15?.01:0)){a.sick=25;ev('🤒 '+a.n+' مرض',2)}
+if(a.sick>=100){a.sick=40;meds--;E(a,'fear',30);ev('🚑 '+a.n+' انهار ونُقل للمستوصف',4)}
+const e=a.em;for(const k in e){e[k]+=(base(a,k)-e[k])*(DEC[k]||.07)}
+if(a.hunger>70){E(a,'anger',1.2);E(a,'joy',-1)}if(a.sick>30){E(a,'sadness',a.sick/60);E(a,'joy',-.8)}if(a.en<25){E(a,'anger',.6);E(a,'joy',-.5)}
+if(a.money<30){E(a,'fear',.8);E(a,'hope',-.5)}if(e.anger>60)E(a,'hate',.5);if(e.sadness>50){E(a,'lonely',.5);E(a,'hope',-.4)}if(e.fear>60)E(a,'trust',-.5);
+const o=pick(A);if(o.money>a.money*2.2)E(a,'envy',.9);
+for(const id in a.rel){const r=a.rel[id];r.r*=.998}
+if(a.jail>0){a.jail--;a.zone='police';a.act='محتجز ⛓';return}
+if(a.sleep&&!(a.en>=95||(a.en>70&&h>=7&&h<22)||a.hunger>90)){C.sleep=(C.sleep||0)+1;return}
+decide(a,h);
+if(rnd()<.35&&Date.now()-(a.lastAI||0)>90000){const f=fallback(a);a.think=f[0];a.say=f[1]}});
+protest();if(m%30===0)flush();draw()}
+function flush(){const c=C;C={};const p=[];if(c.eat)p.push('🍽 '+c.eat);if(c.work)p.push('⚒ '+c.work);if(c.sleep)p.push('😴 '+c.sleep);if(c.talk)p.push('💬 '+c.talk);if(c.rest)p.push('🌳 '+c.rest);if(c.heal)p.push('💊 '+c.heal);if(c.protest)p.push('✊ '+c.protest);
+pend.sort((a,b)=>b[1]-a[1]);const n=pend.slice(0,3).map(x=>x[0]).join(' · ')||'هدوء بالبلدة';pend=[];
+const sk=A.filter(a=>a.sick>25).length,hg=A.filter(a=>a.hunger>70).length;
+log.unshift([clk(),n+' — ['+p.join(' ')+'] مرضى '+sk+' جوعانين '+hg]);if(log.length>60)log.length=60;
+$('#bar').replaceChildren(...log.map(l=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=l[0];d.append(b,l[1]);return d}))}
+const bar=(l,v,c)=>'<div class="r"><span>'+l+'</span><i><u style="width:'+Math.round(v)+'%;background:'+c+'"></u></i><em>'+Math.round(v)+'</em></div>';
+function draw(){$('#clk').textContent='يوم '+DAY()+' — '+clk();$('#eco').textContent='💰 الخزينة '+Math.round(treas)+' | 🍞 مخزون الأكل '+stock+' | 💊 أدوية '+meds+' | 🍽 سعر الوجبة '+price+' | 👑 '+(mayor?mayor.n+' ('+PN[promise]+')':'لا رئيس بعد')+(Pn>=2?' | ✊ مظاهرة '+Pn:'');
+if($('#st2').style.display==='block')renderState();const hh=HR();$('#nt').style.opacity=hh>=23||hh<5?.5:hh>=20?.38:hh>=17?.15:hh<6?.25:0;$('#pl').classList.toggle('hot',Pn>=3);
+A.forEach(a=>{const z=Z[a.zone],pz=a.zone==='plaza',mv=a.pz!==undefined&&a.pz!==a.zone;a.pz=a.zone;a.el.style.left=(z[0]+a.ox*(pz?2.2:1))+'%';a.el.style.top=(z[1]+a.oy*(pz?2.6:1))+'%';a.el.firstChild.textContent=face(a);{const sm=a.el.lastChild,bb=Date.now()<(a.bub||0)&&a.say;sm.textContent=bb?a.n+': '+a.say.slice(0,48):a.n;sm.className=bb?'sy':''}a.el.className='ag'+(a.hunger>75?' h':'')+(a.sick>35?' s':'')+(a.jail?' j':'')+(a===sel?' sel':'')+(a.act.startsWith('مظاهرة')?' pr':'')+(mv?' mv':'')});
+const p=$('#pn');if(!sel){p.style.display='none';return}if(document.activeElement&&document.activeElement.id==='pm')return;
+const a=sel,en=enemy(a),fr=Object.entries(a.rel).sort((x,y)=>y[1].f-x[1].f)[0];
+const emo=Object.entries(a.em).sort((x,y)=>y[1]-x[1]).map(([k,v])=>bar(EM[k],v,EC[k])).join('');
+p.style.display='block';p.innerHTML='<button id="cx" style="float:left">✕</button><b style="font-size:16px">'+esc(a.n)+'</b> <span class="st">— '+(a.job?esc(a.job.t):'بلا عمل')+' · 💰 '+Math.round(a.money)+' · '+esc(a.act)+'</span>'+
+(a.job?'<div class="q">📊 '+esc(a.job.l)+': <b>'+a.cnt+'</b></div>':'<div class="q">📊 شغل يومي: <b>'+a.cnt+'</b></div>')+
+'<div class="g"><div>'+bar('جوع',a.hunger,'#f59e0b')+bar('طاقة',a.en,'#22c55e')+bar('مرض',a.sick,'#a855f7')+'</div><div>'+bar('طمع',a.tr.g,'#ca8a04')+bar('تعاطف',a.tr.e,'#14b8a6')+bar('شجاعة',a.tr.c,'#ef4444')+'</div></div><div class="g">'+emo+'</div>'+
+'<div class="q">💭 '+esc(a.think||'...')+(a.say?'<br>🗨 «'+esc(a.say)+'»':'')+'</div>'+
+'<div class="st">'+(a.p!=null?'💍 متزوج من '+esc(A[a.p].n):'أعزب')+(a.kids?' · 👶 '+a.kids:'')+' · سمعة '+Math.round(repOf(a))+(a.hoard?' · 📦 مخزّن '+a.hoard:'')+(a.voteWhy?' · 🗳 '+esc(a.voteWhy):'')+'</div>'+'<div class="st">'+(fr?'الأقرب: '+esc(A[fr[0]].n)+' · ':'')+(en?'عدوه: '+esc(en.n):'ما عنده عدو')+'</div>'+
+'<div class="st">'+a.mem.map(esc).join('<br>')+'</div><button id="ask">🧠 اسمع شو بفكر</button>';
+$('#cx').onclick=()=>{sel=null;draw()};$('#ask').insertAdjacentHTML('beforebegin','<div class="q" style="max-height:150px;overflow:auto"><b>📜 سجل '+esc(a.n)+'</b><br>'+((a.hist||[]).slice(0,25).map(esc).join('<br>')||'لسا ما صار شي')+'</div>');p.insertAdjacentHTML('beforeend','<div><small>نموذج '+esc(a.n)+' (فاضي = الافتراضي)</small><input id="pm" dir="ltr" style="width:100%" value="'+esc(a.model||'')+'"></div>');$('#pm').oninput=e=>{a.model=e.target.value.trim();renderAPL();saveAPI()};$('#ask').onclick=async()=>{if(apiReady()){think(a,1);return}if(!S&&!await enable())return;mind([a])}}
+$('#sh').onclick=()=>{price=11;ev('💥 صدمة أسعار: الوجبة صارت 11',5)};
+$('#tr').onclick=()=>{const o=$('#tree'),NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 400 400');s.style.cssText='width:100%;max-width:520px;display:block;margin:auto';
+const mk=(n,at,tx)=>{const e=document.createElementNS(NS,n);for(const k in at)e.setAttribute(k,at[k]);if(tx)e.textContent=tx;s.appendChild(e);return e};
+const P=A.map((a,i)=>[200+150*Math.cos(i/25*6.2832),200+150*Math.sin(i/25*6.2832)]);
+A.forEach((a,i)=>A.forEach((b,j)=>{if(i===j)return;const r=a.rel[j];if(!r)return;let c=null,w=1;if(a.p===j){c='#ec4899';w=3}else if(r.l>50)c='#f472b6';else if(r.r>45)c='#ef4444';else if(r.f>65&&r.t>55)c='#22c55e';if(c)mk('line',{x1:P[i][0],y1:P[i][1],x2:P[j][0],y2:P[j][1],stroke:c,'stroke-width':w,opacity:.6})}));
+A.forEach((a,i)=>{const c=mk('circle',{cx:P[i][0],cy:P[i][1],r:9,fill:'hsl('+a.hue+' 55% 42%)',stroke:a===mayor?'#eab308':'none','stroke-width':3});c.style.cursor='pointer';c.onclick=()=>{sel=a;o.style.display='none';draw()};mk('text',{x:P[i][0],y:P[i][1]+(P[i][1]>200?21:-13),'text-anchor':'middle','font-size':9,fill:'currentColor'},a.n)});
+const bt=document.createElement('button');bt.textContent='✕ إغلاق';bt.onclick=()=>o.style.display='none';const lg=document.createElement('div');lg.className='st';lg.textContent='أخضر: صداقة قوية · أحمر: عداوة · وردي: حب/زواج · حلقة ذهبية: رئيس البلدية (اضغط على شخص لفتح ملفه)';o.replaceChildren(bt,s,lg);o.style.display='block'};
+// AI minds
+let S=null,busy=false,off=0,on=false;
+const P='انت بتمثّل أهل بلدة صغيرة خيالية بلعبة. كل شخصية إلها حالة بالأرقام. اكتب بلهجة شامية عامية كأنه إنسان حقيقي مش روبوت. لكل شخصية: "think" فكرة داخلية صريحة وخام حسب شعورها الحالي (ممكن تكون حاقدة أو حاسدة أو طماعة أو حنونة، بدون تجميل — هيدي شخصيات خيالية وبيسمح لها تكره وتفكر بسوء بباقي شخصيات البلدة)، و"say" جملة بتقولها بصوت عالي (ممكن تكون مجاملة كاذبة أو حكي جارح). جملة أو جملتين بس. لا تذكر ذكاء اصطناعي ولا لعبة ولا أرقام، وبدون إهانات ضد فئات حقيقية. رجّع JSON فقط: [{"id":رقم,"think":"...","say":"..."}]. الشخصيات: ';
+async function mind(list){if(!S||busy||Date.now()<off)return;busy=true;$('#ai').textContent='🧠 عم يفكروا...';
+try{const d=list.map(a=>{const en=enemy(a);return{id:a.id,name:a.n,job:a.job?a.job.t:'عاطل',doing:a.act,feel:feel(a),money:Math.round(a.money),last:a.mem[0]||'',enemy:en?en.n:''}});
+const r=await S.json(P+JSON.stringify(d),{cache:false,modelTier:'quick'});const arr=Array.isArray(r)?r:(r&&r.items)||[];
+arr.forEach(x=>{const a=A[x.id];if(!a)return;a.think=String(x.think||'').slice(0,200);a.say=String(x.say||'').slice(0,200);a.bub=Date.now()+20000;a.lastAI=Date.now();if(a.say)ev('💬 '+a.n+': «'+a.say+'»',2)});draw()}
+catch(e){if(e&&e.code==='rate_limited')off=Date.now()+60000;if(e&&e.code==='not_granted'){on=false}}
+busy=false;$('#ai').textContent=on?'🧠 العقول شغالة':'🧠 فعّل العقول'}
+async function enable(){try{S=await claude.use('sample')}catch(e){S=null}if(!S){$('#ai').textContent='🧠 غير متاح هنا';return false}on=true;$('#ai').classList.add('on');$('#ai').textContent='🧠 العقول شغالة';return true}
+$('#ai').onclick=async()=>{if(S||await enable())mind(sel?[sel]:A.slice().sort(()=>rnd()-.5).slice(0,3))};
+setInterval(()=>{if(!on||!speed)return;const sc=a=>Math.max(a.em.anger,a.em.hate,a.em.envy,a.em.fear,a.em.sadness,a.em.joy,a.hunger,a.sick*2)+rnd()*20;const l=A.slice().sort((x,y)=>sc(y)-sc(x)).slice(0,sel?2:3);if(sel&&!l.includes(sel))l.unshift(sel);mind(l)},20000);
+// ===== ربط النماذج عبر API (لكل شخص نموذجه) =====
+const lv=v=>v>75?'كتير كتير':v>50?'كتير':v>25?'شوي':'لا';
+const apiReady=()=>$('#akey').value.trim()&&$('#aurl').value.trim()&&($('#amodel').value.trim()||A.some(a=>a.model));
+const wait=q=>Promise.race([q,new Promise((_,no)=>setTimeout(()=>no(Error('ما وصل رد خلال دقيقة')),60000))]),nap=ms=>new Promise(r=>setTimeout(r,ms));
+const ares=x=>$('#ares').textContent=x,hint=e=>e instanceof TypeError?' — المتصفح منع الاتصال بالرابط. إذا الصفحة مفتوحة من claude.ai نزّل الملف وافتحه من جهازك.':'';
+let aq=[],ain=0,aerr=0,adone=0,auto=false;
+const AS=['atype','aurl','amodel','acon','agap','aiv'];
+function saveAPI(){try{localStorage.setItem('mcapi',JSON.stringify({v:AS.map(i=>$('#'+i).value),m:A.map(a=>a.model||''),l:$('#alist').value}))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('mcapi'));if(s){AS.forEach((i,n)=>{if(s.v[n]!=null)$('#'+i).value=s.v[n]});A.forEach((a,n)=>a.model=s.m[n]||'');$('#alist').value=s.l||''}}catch(e){}
+function renderAPL(){$('#apl').replaceChildren(...A.map(a=>{const d=document.createElement('div'),s=document.createElement('span'),i=document.createElement('input');s.textContent=a.n;i.dir='ltr';i.placeholder='(الافتراضي)';i.value=a.model||'';i.oninput=()=>{a.model=i.value.trim();saveAPI()};d.append(s,i);return d}))}
+function sysP(a){return 'أنت '+a.n+'، '+(a.sex?'امرأة':'رجل')+' عمرك '+a.age+'، عايش ببلدة صغيرة'+(a.job?' وبتشتغل '+a.job.t:' وما عندك شغل ثابت')+'. بتحكي بلهجة شامية عامية وبتتصرف كإنسان حقيقي مش روبوت: بتنسى وبتغلط وبتجامل وبتكذب أحياناً. أفكارك بتتبع مشاعرك بصدق حتى لو كانت سودا أو حاقدة أو حاسدة أو طماعة أو حنونة (أنت شخصية خيالية بلعبة، وفيك تكره وتفكر بسوء تجاه باقي شخصيات البلدة). ما تذكر ذكاء اصطناعي ولا لعبة ولا أرقام، وبدون إهانات ضد فئات حقيقية. جاوب JSON فقط: {"think":"فكرتك الداخلية الصريحة، جملة أو جملتين","say":"جملة بتقولها بصوت عالي (ممكن مجاملة كاذبة)","mood":"كلمة","feel":{"anger":0},"grudge":{"who":"اسم شخص أو فاضي","level":0}} — feel هو تغيّر مشاعرك بعد هالفكرة من -10 لـ10 وبس للي تغيّر، ومفاتيحه من: joy,sadness,fear,anger,hate,envy,greed,hope,lonely,guilt,shame,trust. grudge لو صرت تحمل أو بطلت تحمل على حدا (من -10 لـ10).'}
+function stateP(a){const en=enemy(a),fr=Object.entries(a.rel).sort((x,y)=>y[1].f-x[1].f)[0];return 'الوقت '+clk()+' من يوم '+DAY()+'. هلق: '+a.act+'. مشاعرك: '+feel(a)+'. جوعك: '+lv(a.hunger)+'، تعبك: '+lv(100-a.en)+'، مرضك: '+lv(a.sick*1.5)+'. مصاريك: '+(a.money<100?'قليلة':a.money>1500?'كتيرة':'عادية')+'. '+(a.p!=null?'متزوج/ة من '+A[a.p].n+'. ':'')+(fr?'أقرب حدا إلك '+A[fr[0]].n+'. ':'')+(en?'عدوك '+en.n+'. ':'')+(mayor?'رئيس البلدية '+mayor.n+'. ':'')+'سعر الوجبة '+price+'. ذكرياتك: '+(a.mem.slice(0,3).join(' | ')||'ما في')+'. آخر أخبار البلدة: '+log.slice(0,3).map(l=>l[1]).join(' | ')}
+async function acall(a,test){const key=$('#akey').value.trim(),url=$('#aurl').value.trim(),model=(a.model||$('#amodel').value).trim();
+if(!key||!url||!model)throw Error('حط المفتاح والرابط واسم النموذج');
+if(!test)await nap((+$('#agap').value||0)*1000);
+const an=url.includes('anthropic'),sys=sysP(a),msg={role:'user',content:stateP(a)};
+const send=()=>wait(fetch(url,{method:'POST',headers:an?{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{'content-type':'application/json',authorization:'Bearer '+key},body:JSON.stringify(an?{model,max_tokens:700,system:sys,messages:[msg]}:{model,messages:[{role:'system',content:sys},msg]})}));
+let r=await send();for(let t=0;t<3&&r.status==429;t++){ares('⏳ ناطرين حد الدقيقة...');await nap(25000);r=await send()}
+if(!r.ok)throw Error('API '+r.status+' '+(await r.text()).slice(0,120));
+const d=await r.json(),text=an?d.content.map(c=>c.text||'').join(''):d.choices[0].message.content;
+return JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1))}
+function think(a,front){if(a.pend)return;a.pend=true;front?aq.unshift(a):aq.push(a);apump()}
+function apump(){const c=+$('#acon').value||1;while(ain<c&&aq.length){const a=aq.shift();ain++;aone(a).finally(()=>{ain--;a.pend=false;adone++;apump();stat()})}stat()}
+function stat(){if(ain||aq.length)ares('🤖 عم يفكر '+ain+' · بالطابور '+aq.length+' · خلصوا '+adone)}
+async function aone(a){try{const x=await acall(a);aerr=0;a.think=String(x.think||'').slice(0,240);a.say=String(x.say||'').slice(0,200);a.lastAI=Date.now();a.bub=Date.now()+25000;if(a.say)ev('💬 '+a.n+': «'+a.say+'»',2);if(a.think)mem(a,'فكرت: '+a.think.slice(0,70));
+if(x.feel&&typeof x.feel==='object')for(const k in x.feel)if(EM[k])E(a,k,cl(+x.feel[k]||0,-10,10));
+const g=x.grudge,o=g&&A.find(z=>z!==a&&z.n===g.who);if(o){const r=rel(a,o);r.r=cl(r.r+cl(+g.level||0,-10,10)*2,-20,100)}
+draw()}catch(e){aerr++;ares('❌ '+a.n+': '+e.message+hint(e));if(aerr>=3){auto=false;aq.forEach(z=>z.pend=false);aq=[];$('#aauto').classList.remove('on');ares('⏸ وقف بعد 3 أخطاء ورا بعض. تأكد من المفتاح واسم النموذج والرابط.'+hint(e))}}}
+$('#atype').onchange=()=>{const u={openrouter:'https://openrouter.ai/api/v1/chat/completions',openai:'https://api.openai.com/v1/chat/completions',anthropic:'https://api.anthropic.com/v1/messages'}[$('#atype').value];if(u)$('#aurl').value=u;saveAPI()};
+AS.forEach(i=>$('#'+i).addEventListener('change',saveAPI));$('#amodel').addEventListener('input',saveAPI);$('#alist').addEventListener('input',saveAPI);
+$('#atest').onclick=async()=>{const a=sel||A[0];ares('⏳ عم جرب مع '+a.n+'...');try{const x=await acall(a,1);ares('✅ الاتصال شغال — '+a.n+': «'+(x.say||x.think||'')+'»')}catch(e){ares('❌ '+e.message+hint(e))}};
+$('#aset').onclick=()=>{const m=$('#amodel').value.trim();if(!m){ares('❌ اكتب اسم النموذج الافتراضي أول');return}A.forEach(a=>a.model=m);renderAPL();saveAPI();ares('✅ صار نفس النموذج للكل: '+m)};
+$('#adist').onclick=()=>{const L=$('#alist').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!L.length){ares('❌ اكتب نموذج واحد على الأقل');return}A.forEach((a,i)=>a.model=L[i%L.length]);renderAPL();saveAPI();ares('🎲 توزّعت '+L.length+' نماذج على الـ'+A.length)};
+$('#aall').onclick=()=>{if(!apiReady()){ares('❌ حط المفتاح والرابط واسم النموذج أول');return}A.forEach(a=>think(a))};
+$('#aauto').onclick=()=>{if(!auto&&!apiReady()){ares('❌ حط المفتاح والرابط واسم النموذج أول');return}auto=!auto;$('#aauto').classList.toggle('on',auto);ares(auto?'🤖 التشغيل التلقائي شغّال':'⏹ التلقائي متوقف')};
+$('#astop').onclick=()=>{auto=false;aq.forEach(z=>z.pend=false);aq=[];$('#aauto').classList.remove('on');ares('⏹ تم الإيقاف')};
+(function autoLoop(){if(auto&&speed&&apiReady()&&aq.length<(+$('#acon').value||1)*2){const sc=a=>Math.max(a.em.anger,a.em.hate,a.em.envy,a.em.fear,a.em.sadness,a.em.joy,a.hunger,a.sick*2)+rnd()*25+(a===sel?60:0);A.filter(a=>!a.pend&&Date.now()-(a.lastAI||0)>45000).sort((x,y)=>sc(y)-sc(x)).slice(0,2).forEach(a=>think(a))}setTimeout(autoLoop,(+$('#aiv').value||15)*1000)})();
+renderAPL();
+// ===== حالة الدولة + تكبير الخريطة =====
+function stNow(){const n=A.length,emp=A.filter(a=>a.job).length,sick=A.filter(a=>a.sick>35).length,hung=A.filter(a=>a.hunger>70).length,jail=A.filter(a=>a.jail).length,avg=k=>A.reduce((s,a)=>s+a.em[k],0)/n,mon=A.map(a=>Math.round(a.money)).sort((x,y)=>x-y),days=stock/65,inflow=400+25*n+65*price,out=emp*W,net=inflow-out,unemp=(n-emp)/n*100;
+const score=cl(100-hung*3-sick*2-(n-emp)*2-(price-5)*3-Pn*4-(treas<0?20:0)-(stock<300?15:0)-(days<4?10:0));return{n,emp,sick,hung,jail,avg,mon,days,inflow,out,net,unemp,score}}
+function renderState(){const s=stNow(),m=mayor,lab=s.score>75?['🟢 مستقرة','#16a34a']:s.score>55?['🟡 متوترة','#ca8a04']:s.score>35?['🟠 أزمة','#ea580c']:['🔴 على حافة الانهيار','#dc2626'];
+const top=Object.keys(EM).map(k=>[k,s.avg(k)]).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([k,v])=>EM[k]+' '+Math.round(v)).join('، ');
+const appr=m?Math.round(A.filter(o=>o!==m).filter(o=>{const r=o.rel[m.id]||{t:45,f:40,r:0};return r.f*.5+r.t*.5-r.r>40}).length/(s.n-1)*100):0;
+const ed=[0,1,2,3].map(i=>DAY()+i).find(d=>d%3===2||d===elecDay),ins=[];
+if(s.days<5)ins.push('🍞 مخزون الأكل بيكفي حوالي '+s.days.toFixed(1)+' أيام بس');if(price>=8)ins.push('📈 غلاء: الوجبة بـ'+price);
+if(s.net<0)ins.push('💸 الخزينة عم تنزف حوالي '+Math.round(-s.net)+' باليوم'+(treas>0?' وبتكفي '+Math.round(treas/-s.net)+' يوم':''));if(treas<0)ins.push('🚨 الخزينة بالسالب والرواتب متأخرة');
+if(s.hung>=4)ins.push('😫 '+s.hung+' جوعانين');if(s.sick>=3)ins.push('🤒 '+s.sick+' مرضى'+(meds<10?' والأدوية قليلة ('+meds+')':''));if(Pn>=2)ins.push('✊ مظاهرة بالساحة ('+Pn+')');if(rallyOn)ins.push('🗳 حملة انتخابية اليوم');if(!m)ins.push('👑 ما في رئيس حالياً');if(s.unemp>=25)ins.push('💼 البطالة '+Math.round(s.unemp)+'%');if(!ins.length)ins.push('✅ الأمور هادية وماشية طبيعي');
+$('#sb').innerHTML='<h3 style="margin:6px 0">🏛 حالة الدولة</h3><div class="q" style="border-right:6px solid '+lab[1]+'"><b>'+lab[0]+'</b> · مؤشر الاستقرار '+Math.round(s.score)+'/100</div>'+bar('الاستقرار',s.score,lab[1])+
+'<h3>📋 شو صاير هلق</h3><div class="q">'+ins.map(esc).join('<br>')+'</div>'+
+'<h3>👑 الحكم</h3><div class="q">'+(m?esc(m.n)+' ('+esc(m.job?m.job.t:'بلا عمل')+') · وعده: '+PN[promise]+'<br>تأييد '+appr+'% · سمعته '+Math.round(repOf(m)):'ما في رئيس')+'<br>الانتخابات القادمة: '+(ed===DAY()?'اليوم':'بعد '+(ed-DAY())+' يوم')+'</div>'+
+'<h3>💰 الاقتصاد</h3><div class="q">الخزينة '+Math.round(treas)+' · دخل يومي تقريباً '+Math.round(s.inflow)+' مقابل رواتب '+s.out+' (الصافي '+Math.round(s.net)+')<br>الراتب '+W+' · سعر الوجبة '+price+' · مخزون الأكل '+stock+' ('+s.days.toFixed(1)+' أيام)<br>أدوية '+meds+' · موظفين '+s.emp+' من '+s.n+' (بطالة '+Math.round(s.unemp)+'%)<br>أغنى '+s.mon[s.n-1]+' · وسطي '+s.mon[s.n>>1]+' · أفقر '+s.mon[0]+'</div>'+
+'<h3>🩺 الناس</h3>'+bar('جوعانين',s.hung/s.n*100,'#f59e0b')+bar('مرضى',s.sick/s.n*100,'#a855f7')+bar('بالسجن',s.jail/s.n*100,'#64748b')+'<div class="st">أكتر مشاعر بالبلد: '+top+'</div>'+
+'<h3>📊 مجموع منذ البداية</h3><div class="q">'+(Object.entries(K).map(([k,v])=>k+': '+v).join(' · ')||'لسا ما صار شي')+'</div>'+
+'<h3>🗞 أهم الأحداث</h3><div class="q">'+(major.slice(0,12).map(esc).join('<br>')||'—')+'</div>'}
+$('#ds').onclick=()=>{const o=$('#st2');o.innerHTML='<button id="sx">✕ إغلاق</button><div id="sb"></div>';o.style.display='block';$('#sx').onclick=()=>o.style.display='none';renderState()};
+let mz=1.5;const mw=$('#mw'),mp=$('#map');mp.style.zoom=mz;
+function setZoom(z){const fx=(mw.scrollLeft+mw.clientWidth/2)/mw.scrollWidth,fy=(mw.scrollTop+mw.clientHeight/2)/mw.scrollHeight;mz=Math.max(.8,Math.min(3,z));mp.style.zoom=mz;mw.scrollLeft=fx*mw.scrollWidth-mw.clientWidth/2;mw.scrollTop=fy*mw.scrollHeight-mw.clientHeight/2}
+$('#zi').onclick=()=>setZoom(mz+.35);$('#zo').onclick=()=>setZoom(mz-.35);
+setTimeout(()=>{mw.scrollLeft=(mw.scrollWidth-mw.clientWidth)/2;mw.scrollTop=(mw.scrollHeight-mw.clientHeight)*.4},60);
+// loop
+function loop(){if(speed)step();setTimeout(loop,speed?1500/speed:300)}
+[['b0',0],['b1',1],['b2',2],['b3',4]].forEach(([id,v])=>$('#'+id).onclick=()=>{speed=v;['b0','b1','b2','b3'].forEach(i=>$('#'+i).classList.toggle('on',i===id))});
+draw();for(let i=0;i<2;i++){step()}loop();
+</script></body></html>
